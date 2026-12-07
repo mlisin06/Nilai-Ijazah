@@ -231,10 +231,16 @@
             </div>
 
             <div class="bg-white p-5 rounded-xl border border-gray-300 shadow-sm space-y-3">
-                <h3 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-info-circle text-blue-500 mr-2"></i>Formula & Petunjuk Nilai Ijazah</h3>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-info-circle text-blue-500 mr-2"></i>Formula, Audit Kelengkapan & Backup</h3>
+                    <span id="beranda-last-backup" class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                        Backup JSON terakhir: Belum tercatat
+                    </span>
+                </div>
                 <p class="text-xs text-gray-600 leading-relaxed" id="beranda-formula-info">
                     Nilai Ijazah dihitung per mata pelajaran dari persentase rata-rata nilai rapor pada rentang semester terpilih ditambah persentase nilai ujian akhir.
                 </p>
+                <div id="beranda-audit-summary" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
             </div>
         </section>
 
@@ -375,6 +381,7 @@
         </section>
 
         <!-- AREA DOKUMEN CETAK (PENGUMUMAN, SKL, TRANSKRIP, AMPLOP) -->
+        <div id="doc-audit-banner" class="no-print mb-3 p-3 rounded-xl border text-xs hidden"></div>
         <div id="doc-selector-container" class="no-print mb-4 p-3 bg-white border border-gray-300 rounded-xl shadow-sm flex justify-between items-center hidden">
             <div class="text-xs font-semibold text-gray-700">Tampilkan / Cetak Siswa:</div>
             <select id="doc-student-selector" onchange="renderActiveDoc()" class="px-3 py-1 border border-gray-300 rounded bg-gray-50 text-xs font-bold focus:outline-none">
@@ -587,6 +594,7 @@
                             <th class="px-3 py-2">Kode</th>
                             <th class="px-3 py-2">Label Semester</th>
                             <th class="px-3 py-2 text-center">Aktif</th>
+                            <th class="px-3 py-2 text-center">Kunci</th>
                             <th class="px-3 py-2 text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -823,9 +831,14 @@
             if (state.config.stampImage === undefined) state.config.stampImage = "";
             if (!state.examComponent) state.examComponent = { id: "exam_main", code: "UJIAN_AKHIR", active: true };
 
+            if (!state.config.lastBackupAt) state.config.lastBackupAt = "";
             state.components.forEach((c, idx) => {
                 if (c.order === undefined) c.order = idx + 1;
+                if (c.locked === undefined) c.locked = false;
             });
+            if (state.examComponent && state.examComponent.locked === undefined) {
+                state.examComponent.locked = false;
+            }
         }
 
         function applyPaperSize(size) {
@@ -929,6 +942,11 @@
 
         // BACKUP & RESTORE JSON
         function backupStateJSON() {
+            const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+            state.config.lastBackupAt = nowStr;
+            saveToLocalStorage();
+            renderDashboardStats();
+
             const dataStr = JSON.stringify(Object.assign({}, state, { hasUnsavedScores: false }), null, 2);
             const blob = new Blob([dataStr], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -1061,6 +1079,8 @@
             const docSelector = document.getElementById('doc-selector-container');
 
             docSelector.classList.add('hidden');
+            const docAuditBanner = document.getElementById('doc-audit-banner');
+            if (docAuditBanner) docAuditBanner.classList.add('hidden');
 
             if (tabId === 'inputnilai' && componentId) {
                 const isExam = componentId === state.examComponent.id;
@@ -1115,7 +1135,8 @@
                 btn.id = `nav-cmp-${c.id}`;
                 btn.onclick = () => switchTab('inputnilai', c.id);
                 btn.className = "nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded text-xs text-gray-200 hover:bg-[#444444] transition pl-6";
-                btn.innerHTML = `<i class="fa-regular fa-file-lines text-indigo-400"></i><span class="truncate">${c.label}</span><span class="ml-auto text-[10px] bg-gray-800 px-1.5 py-0.5 rounded text-gray-400 font-mono">#${c.order}</span>`;
+                const lockBadge = c.locked ? '<i class="fa-solid fa-lock text-amber-400 text-[10px]" title="Terkunci"></i>' : '';
+                btn.innerHTML = `<i class="fa-regular fa-file-lines text-indigo-400"></i><span class="truncate">${c.label}</span><span class="ml-auto flex items-center space-x-1">${lockBadge}<span class="text-[10px] bg-gray-800 px-1.5 py-0.5 rounded text-gray-400 font-mono">#${c.order}</span></span>`;
                 container.appendChild(btn);
             });
 
@@ -1153,6 +1174,62 @@
             document.getElementById('beranda-formula-info').innerHTML = `
                 Nilai Ijazah dihitung per mata pelajaran dari <b>${state.config.bobotRapor}%</b> rata-rata rapor rentang semester (<b>${startLabel}</b> s/d <b>${endLabel}</b>) ditambah <b>${state.config.bobotUjian}%</b> nilai <b>${state.config.labelUjian}</b>. Batas nilai rata-rata lulus: <b>${state.config.minLulusAvg}</b>.
             `;
+
+            const backupEl = document.getElementById('beranda-last-backup');
+            if (backupEl) {
+                backupEl.innerText = state.config.lastBackupAt
+                    ? `Backup JSON terakhir: ${state.config.lastBackupAt}`
+                    : "Backup JSON terakhir: Belum tercatat";
+            }
+
+            const audit = auditDataIntegrity(state.students);
+            const auditEl = document.getElementById('beranda-audit-summary');
+            if (auditEl) {
+                auditEl.innerHTML = `
+                    <b>Audit Integritas Data:</b> ${audit.studentsWithEmptyScores} siswa memiliki nilai kosong,
+                    ${audit.outOfRangeCount} entri nilai di luar rentang 0–100,
+                    ${audit.missingNoIjazahCount} siswa belum memiliki Nomor Ijazah,
+                    dan ${audit.duplicateNisnCount} NISN terdeteksi ganda.
+                `;
+            }
+        }
+
+        function auditDataIntegrity(studentsList) {
+            const mapels = getMapelList();
+            const activeCmps = [
+                ...state.components.filter(c => c.active),
+                ...(state.examComponent && state.examComponent.active ? [{ code: state.examComponent.code }] : [])
+            ];
+
+            let studentsWithEmptyScores = 0;
+            let outOfRangeCount = 0;
+            let missingNoIjazahCount = 0;
+            const nisnCounter = new Map();
+
+            studentsList.forEach(s => {
+                const nisnKey = String(s.nisn || '').trim();
+                if (nisnKey) nisnCounter.set(nisnKey, (nisnCounter.get(nisnKey) || 0) + 1);
+                if (!String(s.noIjazah || '').trim()) missingNoIjazahCount++;
+
+                let hasEmptyForStudent = false;
+                activeCmps.forEach(cmp => {
+                    mapels.forEach(m => {
+                        const raw = s.scores && s.scores[cmp.code] ? s.scores[cmp.code][m.code] : undefined;
+                        if (raw === undefined || raw === '') {
+                            hasEmptyForStudent = true;
+                        } else {
+                            const num = Number(raw);
+                            if (isNaN(num) || num < 0 || num > 100) outOfRangeCount++;
+                        }
+                    });
+                });
+                if (hasEmptyForStudent) studentsWithEmptyScores++;
+            });
+
+            let duplicateNisnCount = 0;
+            nisnCounter.forEach(cnt => { if (cnt > 1) duplicateNisnCount += (cnt - 1); });
+
+            return { studentsWithEmptyScores, outOfRangeCount, missingNoIjazahCount, duplicateNisnCount };
         }
 
         function getStudentAverageIjazah(student) {
@@ -1281,9 +1358,16 @@
         }
 
         // INPUT NILAI + NAVIGASI KEYBOARD (PANAH & ENTER) + HIGHLIGHT KKM/KOSONG
+        function isComponentLocked(componentId) {
+            if (componentId === state.examComponent.id) return Boolean(state.examComponent.locked);
+            const c = state.components.find(item => item.id === componentId);
+            return Boolean(c && c.locked);
+        }
+
         function renderInputNilai(componentId) {
             const cmp = getActiveComponentMeta(componentId);
             if (!cmp) return;
+            const locked = isComponentLocked(componentId);
 
             const mapels = getMapelList();
             const thead = document.getElementById('input-nilai-thead');
@@ -1303,12 +1387,12 @@
                     const val = s.scores[cmp.code][m.code] !== undefined ? s.scores[cmp.code][m.code] : '';
                     const styleClass = getScoreCellClass(val);
                     rowHTML += `<td class="px-1 py-1 text-center">
-                        <input type="number" step="0.01" min="0" max="100" value="${val}" 
+                        <input type="number" step="0.01" min="0" max="100" value="${val}" ${locked ? 'disabled' : ''}
                         data-row="${rIdx}" data-col="${cIdx}"
                         data-student="${s.id}" data-cmp="${cmp.code}" data-mapel="${m.code}"
                         oninput="onScoreInputChange(this)"
                         onkeydown="handleScoreGridKeydown(event, this)"
-                        class="score-input w-14 p-1 text-center border rounded focus:ring-2 focus:ring-emerald-500 font-bold text-xs ${styleClass}">
+                        class="score-input w-14 p-1 text-center border rounded focus:ring-2 focus:ring-emerald-500 font-bold text-xs ${locked ? 'bg-gray-100 text-gray-500 border-gray-300 cursor-not-allowed' : styleClass}">
                     </td>`;
                 });
                 rowHTML += `</tr>`;
@@ -1435,6 +1519,11 @@
             const file = e.target.files[0];
             const cmp = getActiveComponentMeta(state.activeComponentId);
             if (!file || !cmp) return;
+            if (isComponentLocked(cmp.id)) {
+                alert(`Komponen "${cmp.label}" sedang dikunci. Buka kunci di Pengaturan Dinamis terlebih dahulu sebelum mengimpor nilai.`);
+                e.target.value = "";
+                return;
+            }
 
             const mapels = getMapelList();
             const reader = new FileReader();
@@ -1869,6 +1958,9 @@
                             <input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCmpActive('${c.id}', this.checked)">
                         </td>
                         <td class="px-3 py-2 text-center">
+                            <input type="checkbox" title="Kunci nilai komponen ini" ${c.locked ? 'checked' : ''} onchange="toggleCmpLocked('${c.id}', this.checked)">
+                        </td>
+                        <td class="px-3 py-2 text-center">
                             <button onclick="hapusKomponen('${c.id}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
@@ -1899,6 +1991,13 @@
             if (c) c.active = val;
             populateRekapSemesterSelectors();
             updateFormulaPreview();
+            renderSidebarComponents();
+        }
+
+        function toggleCmpLocked(id, val) {
+            const c = state.components.find(item => item.id === id);
+            if (c) c.locked = Boolean(val);
+            saveToLocalStorage();
             renderSidebarComponents();
         }
 
@@ -1972,6 +2071,23 @@
             state.selectedStudentId = selectedId;
 
             let targetStudents = selectedId === 'ALL' ? state.students : state.students.filter(s => s.id === selectedId);
+
+            const banner = document.getElementById('doc-audit-banner');
+            if (banner) {
+                const audit = auditDataIntegrity(targetStudents);
+                const needsNoIjazah = state.currentTab === 'transkrip' && audit.missingNoIjazahCount > 0;
+                if (audit.studentsWithEmptyScores > 0 || audit.outOfRangeCount > 0 || needsNoIjazah) {
+                    banner.className = "no-print mb-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-medium";
+                    const notes = [];
+                    if (audit.studentsWithEmptyScores > 0) notes.push(`${audit.studentsWithEmptyScores} siswa punya nilai kosong`);
+                    if (audit.outOfRangeCount > 0) notes.push(`${audit.outOfRangeCount} nilai di luar rentang 0–100`);
+                    if (needsNoIjazah) notes.push(`${audit.missingNoIjazahCount} siswa belum mengisi Nomor Ijazah`);
+                    banner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600 mr-1.5"></i><b>Pemeriksaan Sebelum Cetak:</b> ${notes.join(' • ')}.`;
+                } else {
+                    banner.className = "no-print mb-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-medium";
+                    banner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><b>Data Siap Cetak:</b> Tidak ditemukan nilai kosong, nilai di luar rentang 0–100, maupun kekurangan data utama pada pilihan cetak saat ini.`;
+                }
+            }
 
             if (state.currentTab === 'pengumuman') renderPengumumanDoc(targetStudents);
             if (state.currentTab === 'skl') renderSKLDoc(targetStudents);
