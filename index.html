@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SDN 03 Limbangan">
 <meta property="og:title" content="Aplikasi Nilai Ijazah & Kelulusan - SDN 03 Limbangan">
-<meta property="og:description" content="Sistem Pengolahan Nilai Ijazah, Rekap Rapor Rentang Semester, SKL, Transkrip & Pengumuman Kelulusan.">
+<meta property="og:description" content="Sistem Pengolahan Nilai Ijazah, Rekap Rapor Rentang Semester, SKL, Transkrip & Pengumuman Kelulusan Multi-Tahun.">
 <meta property="og:url" content="https://mlisin06.github.io/Nilai-Ijazah/">
 <meta property="og:image" content="https://mlisin06.github.io/Nilai-Ijazah/logo.svg?v=1">
 <meta property="og:image:type" content="image/svg+xml">
@@ -23,7 +23,7 @@
 <!-- Fallback Twitter / Link Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aplikasi Nilai Ijazah & Kelulusan - SDN 03 Limbangan">
-<meta name="twitter:description" content="Sistem Pengolahan Nilai Ijazah, Rekap Rapor Rentang Semester, SKL, Transkrip & Pengumuman Kelulusan.">
+<meta name="twitter:description" content="Sistem Pengolahan Nilai Ijazah, Rekap Rapor Rentang Semester, SKL, Transkrip & Pengumuman Kelulusan Multi-Tahun.">
 <meta name="twitter:image" content="https://mlisin06.github.io/Nilai-Ijazah/logo.svg?v=1">   
     
     <!-- Tailwind CSS -->
@@ -156,25 +156,49 @@
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 overflow-y-auto bg-gray-200 p-3 sm:p-6">
 
-        <!-- TOP BAR CONTROL -->
-        <div class="no-print mb-4 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 bg-white p-3.5 rounded-xl shadow-sm border border-gray-300">
+        <!-- TOP BAR CONTROL + PEMILIH TAHUN PELAJARAN -->
+        <div class="no-print mb-4 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 bg-white p-3.5 rounded-xl shadow-sm border border-gray-300">
             <div class="flex items-center space-x-2.5">
                 <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100">
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <h2 id="page-title" class="text-lg font-bold text-gray-800">Beranda Dashboard</h2>
                         <span id="save-status-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">Tersimpan</span>
+                        <span id="year-lock-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                            <i class="fa-solid fa-lock mr-1"></i>Arsip Terkunci
+                        </span>
                     </div>
                     <p id="page-subtitle" class="text-xs text-gray-500">Sistem Pengolahan Nilai & Dokumen Kelulusan</p>
                 </div>
             </div>
+
             <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="backupStateJSON()" title="Cadangkan seluruh data ke file JSON" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition">
-                    <i class="fa-solid fa-download mr-1"></i> Backup JSON
-                </button>
-                <label title="Pulihkan data dari file backup JSON" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer transition">
+                <!-- PEMILIH TAHUN PELAJARAN AKTIF -->
+                <div class="flex items-center bg-indigo-50 border border-indigo-300 rounded-lg px-2 py-1 space-x-1.5">
+                    <i class="fa-solid fa-calendar-days text-indigo-600 text-xs"></i>
+                    <label for="global-year-selector" class="text-[11px] font-bold text-indigo-900">Tahun:</label>
+                    <select id="global-year-selector" onchange="switchAcademicYear(this.value)" class="bg-transparent text-xs font-extrabold text-indigo-900 focus:outline-none cursor-pointer"></select>
+                    <button onclick="openNewYearModal()" title="Tambah / Salin Tahun Pelajaran Baru" class="px-1.5 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold transition">
+                        <i class="fa-solid fa-plus"></i> Tahun
+                    </button>
+                    <button onclick="toggleActiveYearLock()" id="btn-lock-year" title="Kunci / Buka Kunci Tahun Pelajaran Ini" class="px-1.5 py-0.5 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 rounded text-[10px] font-bold transition">
+                        <i class="fa-solid fa-lock-open"></i>
+                    </button>
+                </div>
+
+                <!-- DROPDOWN BACKUP JSON (TAHUN AKTIF / SEMUA TAHUN) -->
+                <div class="relative inline-flex rounded-lg shadow-xs">
+                    <button onclick="backupStateJSON('ACTIVE')" title="Backup JSON Tahun Pelajaran Aktif" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-l-lg border border-slate-300 transition">
+                        <i class="fa-solid fa-download mr-1"></i> Backup Tahun
+                    </button>
+                    <button onclick="backupStateJSON('ALL')" title="Backup JSON Semua Tahun Pelajaran (Arsip Lengkap)" class="px-2 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-r-lg border-t border-r border-b border-slate-300 transition">
+                        Semua
+                    </button>
+                </div>
+
+                <label title="Pulihkan data dari file backup JSON (Tahun Aktif atau Semua Tahun)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 cursor-pointer transition">
                     <i class="fa-solid fa-upload mr-1"></i> Restore JSON
                     <input type="file" id="restore-json-file" accept=".json" onchange="restoreStateJSON(event)" class="hidden">
                 </label>
@@ -199,7 +223,7 @@
                     <div class="p-3 bg-emerald-100 text-emerald-600 rounded-lg"><i class="fa-solid fa-users text-xl"></i></div>
                     <div>
                         <div class="text-xl font-bold text-gray-800" id="stat-total-siswa">0</div>
-                        <div class="text-xs text-gray-500">Total Siswa</div>
+                        <div class="text-xs text-gray-500">Total Siswa (<span id="stat-label-tp">2025/2026</span>)</div>
                     </div>
                 </div>
                 <div class="bg-white p-4 rounded-xl border border-gray-300 shadow-sm flex items-center space-x-3">
@@ -242,16 +266,51 @@
                 </p>
                 <div id="beranda-audit-summary" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
             </div>
+
+            <!-- REKOMENDASI POIN 2: RINGKASAN KOMPARASI & TREN KELULUSAN ANTAR-TAHUN -->
+            <div class="bg-white p-5 rounded-xl border border-gray-300 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-chart-column text-indigo-600 mr-2"></i>Komparasi & Tren Kelulusan Antar-Tahun Pelajaran</h3>
+                        <p class="text-[11px] text-gray-500">Perbandingan jumlah peserta, persentase kelulusan, dan rata-rata nilai ijazah lintas angkatan</p>
+                    </div>
+                    <button onclick="openNewYearModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg border border-indigo-200 transition">
+                        <i class="fa-solid fa-calendar-plus mr-1"></i> Kelola / Tambah Tahun
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left text-gray-600">
+                        <thead class="text-[11px] text-gray-700 uppercase bg-gray-100 border-b border-gray-300">
+                            <tr>
+                                <th class="px-3 py-2">Tahun Pelajaran</th>
+                                <th class="px-3 py-2 text-center">Jumlah Siswa</th>
+                                <th class="px-3 py-2 text-center">Lulus</th>
+                                <th class="px-3 py-2 text-center">% Kelulusan</th>
+                                <th class="px-3 py-2 text-center">Rata-rata Ijazah</th>
+                                <th class="px-3 py-2 text-center">Status Arsip</th>
+                                <th class="px-3 py-2 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="multi-year-comparison-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
-        <!-- TAB: DATA SISWA -->
+        <!-- TAB: DATA SISWA (DENGAN FILTER TAHUN / ARSIP SEMUA TAHUN) -->
         <section id="tab-datasiswa" class="tab-content space-y-4 hidden">
             <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-3">
-                <div class="relative w-full lg:w-72">
-                    <input type="text" id="search-siswa" oninput="renderDataSiswa()" placeholder="Cari NISN / Nama Siswa..." class="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
-                </div>
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="search-siswa" oninput="renderDataSiswa()" placeholder="Cari NISN / Nama Siswa..." class="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+                    </div>
+                    <select id="filter-year-siswa" onchange="renderDataSiswa()" title="Filter Tahun Pelajaran Data Siswa" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <option value="ACTIVE">Tahun Aktif Saja</option>
+                        <option value="ALL_YEARS">Semua Tahun (Arsip Alumni)</option>
+                    </select>
+                </div>
+                <div id="datasiswa-action-buttons" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                     <button onclick="applyAutoGraduationStatus()" title="Evaluasi status LULUS / TIDAK LULUS berdasarkan batas nilai minimal" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-lg border border-amber-300 transition">
                         <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Cek Kelulusan Otomatis
                     </button>
@@ -273,6 +332,7 @@
                     <thead class="text-[11px] text-gray-700 uppercase bg-gray-100 border-b border-gray-300">
                         <tr>
                             <th class="px-3 py-2.5">No</th>
+                            <th class="px-3 py-2.5">Tahun</th>
                             <th class="px-3 py-2.5">NIS / NISN</th>
                             <th class="px-3 py-2.5">Nama Lengkap</th>
                             <th class="px-3 py-2.5">TTL</th>
@@ -289,22 +349,42 @@
 
         <!-- TAB: INPUT NILAI KOMPONEN -->
         <section id="tab-inputnilai" class="tab-content space-y-4 hidden">
-            <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm flex flex-col md:flex-row justify-between items-center gap-3">
-                <div>
-                    <h3 id="input-component-title" class="font-bold text-gray-800 text-sm">Input Nilai Komponen</h3>
-                    <p id="input-component-desc" class="text-[11px] text-gray-500">Rentang 0 - 100 | Panah ↑ ↓ ← → & Enter ke bawah aktif</p>
+            <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm space-y-3">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <h3 id="input-component-title" class="font-bold text-gray-800 text-sm">Input Nilai Komponen</h3>
+                        <p id="input-component-desc" class="text-[11px] text-gray-500">Rentang 0 - 100 | Panah ↑ ↓ ← → & Enter ke bawah aktif</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="downloadComponentScoreTemplate()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg border border-emerald-300 transition">
+                            <i class="fa-solid fa-file-excel mr-1"></i> Template Nilai (.xlsx)
+                        </button>
+                        <label id="label-upload-score-excel" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition shadow">
+                            <i class="fa-solid fa-file-arrow-up mr-1"></i> Upload Excel Nilai
+                            <input type="file" id="import-score-excel-file" accept=".xlsx, .xls, .csv" onchange="importComponentScoreExcel(event)" class="hidden">
+                        </label>
+                        <button id="btn-save-input-nilai" onclick="saveAllInputNilai()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-lg shadow transition">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Nilai
+                        </button>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="downloadComponentScoreTemplate()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg border border-emerald-300 transition">
-                        <i class="fa-solid fa-file-excel mr-1"></i> Template Nilai (.xlsx)
-                    </button>
-                    <label class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition shadow">
-                        <i class="fa-solid fa-file-arrow-up mr-1"></i> Upload Excel Nilai
-                        <input type="file" id="import-score-excel-file" accept=".xlsx, .xls, .csv" onchange="importComponentScoreExcel(event)" class="hidden">
-                    </label>
-                    <button onclick="saveAllInputNilai()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-lg shadow transition">
-                        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Nilai
-                    </button>
+
+                <!-- Filter Cepat, Statistik Komponen & Isi Nilai Kosong -->
+                <div class="pt-3 border-t border-gray-100 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-2.5 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative w-60">
+                            <input type="text" id="search-input-nilai" oninput="renderInputNilai(state.activeComponentId)" placeholder="Cari nama / NISN di tabel..." class="w-full pl-8 pr-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-400 text-xs"></i>
+                        </div>
+                        <button type="button" id="btn-fill-empty-zero" onclick="fillEmptyComponentScoresWithZero()" title="Isi semua sel kosong pada komponen ini dengan angka 0" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold rounded-lg border border-amber-300 transition">
+                            <i class="fa-solid fa-fill-drip mr-1"></i> Isi Kosong = 0
+                        </button>
+                    </div>
+                    <div id="input-nilai-stats" class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <span>Rata-rata: -</span>
+                        <span>•</span>
+                        <span>Kosong: -</span>
+                    </div>
                 </div>
             </div>
 
@@ -316,20 +396,24 @@
             </div>
         </section>
 
-        <!-- TAB: REKAP NILAI (RENTANG SEMESTER PER MAPEL + UJIAN + NILAI IJAZAH) -->
+        <!-- TAB: REKAP NILAI (DENGAN FILTER TAHUN / ARSIP) -->
         <section id="tab-rekap" class="tab-content space-y-4 hidden">
             <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm space-y-3">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                     <div>
                         <h3 class="font-bold text-gray-800 text-sm">Rekap Nilai Rapor Rentang Semester Per Mapel</h3>
-                        <p id="rekap-subtitle-info" class="text-[11px] text-gray-500">Pilih rentang semester dan mata pelajaran untuk melihat rekap nilai rapor per mapel</p>
+                        <p id="rekap-subtitle-info" class="text-[11px] text-gray-500">Pilih tahun pelajaran, rentang semester, dan mata pelajaran</p>
                     </div>
                     <button onclick="exportRekapRaporPerMapelExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">
                         <i class="fa-solid fa-file-excel mr-1"></i> Export Rekap Rapor (.xlsx)
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 pt-2 border-t border-gray-100 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5 pt-2 border-t border-gray-100 text-xs">
+                    <div>
+                        <label class="block font-semibold text-gray-600 mb-1">Tahun Pelajaran</label>
+                        <select id="rekap-year-filter" onchange="renderRekapNilai()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-semibold bg-indigo-50/60 text-indigo-950"></select>
+                    </div>
                     <div>
                         <label class="block font-semibold text-gray-600 mb-1">Dari Semester</label>
                         <select id="rekap-sem-start" onchange="onRekapRangeChange()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-semibold bg-gray-50"></select>
@@ -359,16 +443,34 @@
 
         <!-- TAB KHUSUS: NILAI IJAZAH -->
         <section id="tab-nilaiijazah" class="tab-content space-y-4 hidden">
-            <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm flex flex-col md:flex-row justify-between items-center gap-3">
-                <div>
-                    <h3 class="font-bold text-gray-800 text-sm">Daftar Nilai Ijazah Per Mata Pelajaran</h3>
-                    <p id="nilaiijazah-subtitle-info" class="text-[11px] text-gray-500">Nilai Ijazah = (% Rapor Rentang Semester) + (% Nilai Ujian Akhir)</p>
+            <div class="bg-white p-3.5 rounded-xl border border-gray-300 shadow-sm space-y-3">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-sm">Daftar Nilai Ijazah Per Mata Pelajaran</h3>
+                        <p id="nilaiijazah-subtitle-info" class="text-[11px] text-gray-500">Nilai Ijazah = (% Rapor Rentang Semester) + (% Nilai Ujian Akhir)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-year-ijazah" onchange="renderNilaiIjazah()" title="Filter Tahun Pelajaran" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold bg-indigo-50/60 text-indigo-950 focus:ring-2 focus:ring-teal-500 focus:outline-none"></select>
+                        <input type="text" id="search-nilaiijazah" oninput="renderNilaiIjazah()" placeholder="Cari Nama / NISN..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <select id="sort-nilaiijazah" onchange="renderNilaiIjazah()" title="Urutkan daftar nilai ijazah" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="default">Urutan: Default</option>
+                            <option value="avg_desc">Rata-Rata: Tertinggi → Terendah</option>
+                            <option value="avg_asc">Rata-Rata: Terendah → Tertinggi</option>
+                            <option value="name_asc">Nama: A → Z</option>
+                        </select>
+                        <button onclick="exportExcelData()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">
+                            <i class="fa-solid fa-file-excel mr-1"></i> Download Nilai Ijazah (.xlsx)
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <input type="text" id="search-nilaiijazah" oninput="renderNilaiIjazah()" placeholder="Cari Nama / NISN..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                    <button onclick="exportExcelData()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow transition">
-                        <i class="fa-solid fa-file-excel mr-1"></i> Download Nilai Ijazah (.xlsx)
-                    </button>
+
+                <!-- Ringkasan Statistik Nilai Ijazah -->
+                <div id="nilaiijazah-summary-bar" class="pt-2.5 border-t border-gray-100 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-teal-900 bg-teal-50/70 px-3 py-2 rounded-lg border border-teal-200">
+                    <span>Rata-rata Kelas: -</span>
+                    <span>•</span>
+                    <span>Tertinggi: -</span>
+                    <span>•</span>
+                    <span>Terendah: -</span>
                 </div>
             </div>
 
@@ -383,7 +485,7 @@
         <!-- AREA DOKUMEN CETAK (PENGUMUMAN, SKL, TRANSKRIP, AMPLOP) -->
         <div id="doc-audit-banner" class="no-print mb-3 p-3 rounded-xl border text-xs hidden"></div>
         <div id="doc-selector-container" class="no-print mb-4 p-3 bg-white border border-gray-300 rounded-xl shadow-sm flex justify-between items-center hidden">
-            <div class="text-xs font-semibold text-gray-700">Tampilkan / Cetak Siswa:</div>
+            <div class="text-xs font-semibold text-gray-700">Tampilkan / Cetak Siswa (<span id="doc-active-year-label" class="font-bold text-indigo-700"></span>):</div>
             <select id="doc-student-selector" onchange="renderActiveDoc()" class="px-3 py-1 border border-gray-300 rounded bg-gray-50 text-xs font-bold focus:outline-none">
             </select>
         </div>
@@ -407,7 +509,12 @@
         <!-- TAB: PENGATURAN DINAMIS -->
         <section id="tab-pengaturan" class="tab-content space-y-6 hidden">
             <div class="bg-white p-5 rounded-xl border border-gray-300 shadow-sm">
-                <h3 class="text-sm font-bold text-gray-800 mb-3 border-b pb-2"><i class="fa-solid fa-school text-emerald-600 mr-2"></i>Identitas Sekolah, Nomor Surat & Kelulusan</h3>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 border-b pb-2">
+                    <h3 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-school text-emerald-600 mr-2"></i>Identitas Sekolah, Nomor Surat & Kelulusan (<span id="cfg-heading-tp"></span>)</h3>
+                    <span class="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200 font-semibold">
+                        Tip: Gunakan variabel <code class="font-mono font-bold">{TAHUN}</code> pada nomor surat agar otomatis menyesuaikan tahun lulus
+                    </span>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div>
                         <label class="block font-semibold mb-1">Pemerintah Kabupaten</label>
@@ -446,15 +553,15 @@
                         <input type="text" id="cfg-tanggal-transkrip" class="w-full p-2 border rounded-lg">
                     </div>
                     <div>
-                        <label class="block font-semibold mb-1">Nomor Surat Pengumuman</label>
+                        <label class="block font-semibold mb-1">Nomor Surat Pengumuman (mendukung <code class="font-mono">{TAHUN}</code>)</label>
                         <input type="text" id="cfg-no-pengumuman" class="w-full p-2 border rounded-lg">
                     </div>
                     <div>
-                        <label class="block font-semibold mb-1">Nomor Surat SKL</label>
+                        <label class="block font-semibold mb-1">Nomor Surat SKL (mendukung <code class="font-mono">{TAHUN}</code>)</label>
                         <input type="text" id="cfg-no-skl" class="w-full p-2 border rounded-lg">
                     </div>
                     <div>
-                        <label class="block font-semibold mb-1">Nomor Surat Transkrip</label>
+                        <label class="block font-semibold mb-1">Nomor Surat Transkrip (mendukung <code class="font-mono">{TAHUN}</code>)</label>
                         <input type="text" id="cfg-no-transkrip" class="w-full p-2 border rounded-lg">
                     </div>
                     <div>
@@ -601,7 +708,7 @@
                     <tbody id="komponen-tbody"></tbody>
                 </table>
                 <div class="mt-4 flex justify-end">
-                    <button onclick="saveSettings()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">
+                    <button id="btn-save-settings" onclick="saveSettings()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow">
                         Simpan Pengaturan
                     </button>
                 </div>
@@ -609,6 +716,34 @@
         </section>
 
     </main>
+
+    <!-- MODAL BUAT / KELOLA TAHUN PELAJARAN BARU -->
+    <div id="modal-new-year" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
+        <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-3">
+            <h3 class="text-sm font-bold text-gray-800 border-b pb-2"><i class="fa-solid fa-calendar-plus text-indigo-600 mr-2"></i>Buat Tahun Pelajaran Baru</h3>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Tahun Pelajaran Baru (Format: YYYY/YYYY)</label>
+                    <input type="text" id="new-year-label" placeholder="Contoh: 2026/2027" class="w-full p-2 border rounded-lg font-bold">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Salin Pengaturan dari Tahun</label>
+                    <select id="new-year-clone-source" class="w-full p-2 border rounded-lg bg-gray-50 font-semibold"></select>
+                </div>
+                <div class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="new-year-copy-students" class="rounded">
+                    <label for="new-year-copy-students" class="text-gray-700">Ikut salin biodata siswa (nilai dikosongkan)</label>
+                </div>
+                <p class="text-[11px] text-gray-500 bg-indigo-50 p-2 rounded border border-indigo-100">
+                    Identitas sekolah, mata pelajaran, komponen semester, bobot nilai, logo TTD & stempel akan otomatis disalin ke tahun pelajaran baru.
+                </p>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeNewYearModal()" class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg">Batal</button>
+                <button onclick="createAcademicYear()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg">Buat & Aktifkan</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL EDIT DATA SISWA -->
     <div id="modal-siswa" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden no-print">
@@ -659,8 +794,10 @@
         </div>
     </div>
 
-    <!-- LOGIKA JAVASCRIPT LENGKAP -->
+    <!-- LOGIKA JAVASCRIPT MULTI-TAHUN LENGKAP -->
     <script>
+        const STORAGE_MULTI_KEY = 'APP_NILAI_IJAZAH_MULTI_YEAR_V1';
+
         const DEFAULT_MAPEL_LIST = [
             { code: "PAI", name: "Pendidikan Agama dan Budi Pekerti" },
             { code: "PANCASILA", name: "Pendidikan Pancasila" },
@@ -673,91 +810,146 @@
             { code: "BJAWA", name: "Muatan Lokal (Bahasa Jawa)" }
         ];
 
-        let state = {
-            config: {
-                pemkab: "PEMERINTAH KABUPATEN PEMALANG",
-                dinas: "DINAS PENDIDIKAN, PEMUDA DAN OLAHRAGA",
-                sekolah: "SDN 03 LIMBANGAN",
-                npsn: "20324158",
-                alamat: "Desa Limbangan Kecamatan Ulujami Kabupaten Pemalang 52371 | Email: sdnnol3limbangan@gmail.com",
-                kepsek: "Ikhwanudin, M.Pd.",
-                nip: "19780705 200801 1 016",
-                tanggalLulus: "Limbangan, 2 Juni 2026",
-                tanggalTranskrip: "Pemalang, 31 Juli 2026",
-                noPengumuman: "400.3.5/025/sdn03limbangan/2026",
-                noSKL: "400.3.11.1/111202666557290/sdn03limbangan/2026",
-                noTranskrip: "400.3.11.1/87/Sdn03limbangan/2026",
-                minLulusAvg: 60,
-                paperSize: "A4",
-                showQRCode: true,
-                qrPrefix: "",
-                signatureImage: "",
-                stampImage: "",
-                tp: "2025/2026",
-                semStartOrder: 1,
-                semEndOrder: 4,
-                bobotRapor: 70,
-                bobotUjian: 30,
-                labelUjian: "Nilai ASAJ-US"
-            },
-            subjects: [...DEFAULT_MAPEL_LIST],
-            components: [
-                { id: "c1", code: "SEM_5_1", label: "Kelas V Sem. 1", order: 1, active: true },
-                { id: "c2", code: "SEM_5_2", label: "Kelas V Sem. 2", order: 2, active: true },
-                { id: "c3", code: "SEM_6_1", label: "Kelas VI Sem. 1", order: 3, active: true },
-                { id: "c4", code: "SEM_6_2", label: "Kelas VI Sem. 2", order: 4, active: true }
-            ],
-            examComponent: {
-                id: "exam_main",
-                code: "UJIAN_AKHIR",
-                active: true
-            },
-            students: [
-                {
-                    id: "s1",
-                    nis: "1875",
-                    nisn: "0142651749",
-                    nama: "Adelia Faranisa Azni",
-                    tempatLahir: "Pemalang",
-                    tglLahir: "12 Mei 2014",
-                    ortu: "Suharto",
-                    noIjazah: "DN-01/D-SD/26/0001",
-                    status: "LULUS",
-                    scores: {
-                        "SEM_5_1": { "PAI": 80, "PANCASILA": 78, "BINDO": 85, "MTK": 75, "IPAS": 80, "PJOK": 82, "SENI": 80, "BING": 79, "BJAWA": 80 },
-                        "SEM_5_2": { "PAI": 82, "PANCASILA": 80, "BINDO": 86, "MTK": 78, "IPAS": 82, "PJOK": 84, "SENI": 82, "BING": 80, "BJAWA": 82 },
-                        "SEM_6_1": { "PAI": 85, "PANCASILA": 82, "BINDO": 88, "MTK": 80, "IPAS": 84, "PJOK": 85, "SENI": 85, "BING": 82, "BJAWA": 85 },
-                        "SEM_6_2": { "PAI": 86, "PANCASILA": 84, "BINDO": 90, "MTK": 82, "IPAS": 85, "PJOK": 86, "SENI": 86, "BING": 84, "BJAWA": 86 },
-                        "UJIAN_AKHIR": { "PAI": 84, "PANCASILA": 80, "BINDO": 88, "MTK": 78, "IPAS": 83, "PJOK": 84, "SENI": 84, "BING": 82, "BJAWA": 84 }
-                    }
+        function createDefaultYearState(tp = "2025/2026", includeSampleStudents = true) {
+            const gradYear = extractGraduationYear(tp);
+            return {
+                locked: false,
+                config: {
+                    pemkab: "PEMERINTAH KABUPATEN PEMALANG",
+                    dinas: "DINAS PENDIDIKAN, PEMUDA DAN OLAHRAGA",
+                    sekolah: "SDN 03 LIMBANGAN",
+                    npsn: "20324158",
+                    alamat: "Desa Limbangan Kecamatan Ulujami Kabupaten Pemalang 52371 | Email: sdnnol3limbangan@gmail.com",
+                    kepsek: "Ikhwanudin, M.Pd.",
+                    nip: "19780705 200801 1 016",
+                    tanggalLulus: `Limbangan, 2 Juni ${gradYear}`,
+                    tanggalTranskrip: `Pemalang, 31 Juli ${gradYear}`,
+                    noPengumuman: "400.3.5/025/sdn03limbangan/{TAHUN}",
+                    noSKL: "400.3.11.1/111202666557290/sdn03limbangan/{TAHUN}",
+                    noTranskrip: "400.3.11.1/87/Sdn03limbangan/{TAHUN}",
+                    minLulusAvg: 60,
+                    paperSize: "A4",
+                    showQRCode: true,
+                    qrPrefix: "",
+                    signatureImage: "",
+                    stampImage: "",
+                    tp: tp,
+                    semStartOrder: 1,
+                    semEndOrder: 4,
+                    bobotRapor: 70,
+                    bobotUjian: 30,
+                    labelUjian: "Nilai ASAJ-US",
+                    lastBackupAt: ""
                 },
-                {
-                    id: "s2",
-                    nis: "1900",
-                    nisn: "0138763804",
-                    nama: "Wildan Aqil Ahnaf",
-                    tempatLahir: "Jakarta",
-                    tglLahir: "18 Juni 2013",
-                    ortu: "Sunata",
-                    noIjazah: "DN-01/D-SD/26/0002",
-                    status: "LULUS",
-                    scores: {
-                        "SEM_5_1": { "PAI": 63, "PANCASILA": 50, "BINDO": 88, "MTK": 57, "IPAS": 50, "PJOK": 50, "SENI": 60, "BING": 84, "BJAWA": 86 },
-                        "SEM_5_2": { "PAI": 63, "PANCASILA": 45, "BINDO": 88, "MTK": 57, "IPAS": 40, "PJOK": 45, "SENI": 60, "BING": 84, "BJAWA": 86 },
-                        "SEM_6_1": { "PAI": 63, "PANCASILA": 30, "BINDO": 88, "MTK": 57, "IPAS": 30, "PJOK": 30, "SENI": 60, "BING": 84, "BJAWA": 86 },
-                        "SEM_6_2": { "PAI": 63, "PANCASILA": 24, "BINDO": 88, "MTK": 57, "IPAS": 27, "PJOK": 26, "SENI": 59, "BING": 84, "BJAWA": 86 },
-                        "UJIAN_AKHIR": { "PAI": 63.18, "PANCASILA": 24.90, "BINDO": 88.08, "MTK": 57.75, "IPAS": 27.00, "PJOK": 26.40, "SENI": 59.85, "BING": 84.75, "BJAWA": 86.25 }
+                subjects: JSON.parse(JSON.stringify(DEFAULT_MAPEL_LIST)),
+                components: [
+                    { id: "c1", code: "SEM_5_1", label: "Kelas V Sem. 1", order: 1, active: true, locked: false },
+                    { id: "c2", code: "SEM_5_2", label: "Kelas V Sem. 2", order: 2, active: true, locked: false },
+                    { id: "c3", code: "SEM_6_1", label: "Kelas VI Sem. 1", order: 3, active: true, locked: false },
+                    { id: "c4", code: "SEM_6_2", label: "Kelas VI Sem. 2", order: 4, active: true, locked: false }
+                ],
+                examComponent: {
+                    id: "exam_main",
+                    code: "UJIAN_AKHIR",
+                    active: true,
+                    locked: false
+                },
+                students: includeSampleStudents ? [
+                    {
+                        id: "s1",
+                        nis: "1875",
+                        nisn: "0142651749",
+                        nama: "Adelia Faranisa Azni",
+                        tempatLahir: "Pemalang",
+                        tglLahir: "12 Mei 2014",
+                        ortu: "Suharto",
+                        noIjazah: `DN-01/D-SD/${String(gradYear).slice(-2)}/0001`,
+                        status: "LULUS",
+                        scores: {
+                            "SEM_5_1": { "PAI": 80, "PANCASILA": 78, "BINDO": 85, "MTK": 75, "IPAS": 80, "PJOK": 82, "SENI": 80, "BING": 79, "BJAWA": 80 },
+                            "SEM_5_2": { "PAI": 82, "PANCASILA": 80, "BINDO": 86, "MTK": 78, "IPAS": 82, "PJOK": 84, "SENI": 82, "BING": 80, "BJAWA": 82 },
+                            "SEM_6_1": { "PAI": 85, "PANCASILA": 82, "BINDO": 88, "MTK": 80, "IPAS": 84, "PJOK": 85, "SENI": 85, "BING": 82, "BJAWA": 85 },
+                            "SEM_6_2": { "PAI": 86, "PANCASILA": 84, "BINDO": 90, "MTK": 82, "IPAS": 85, "PJOK": 86, "SENI": 86, "BING": 84, "BJAWA": 86 },
+                            "UJIAN_AKHIR": { "PAI": 84, "PANCASILA": 80, "BINDO": 88, "MTK": 78, "IPAS": 83, "PJOK": 84, "SENI": 84, "BING": 82, "BJAWA": 84 }
+                        }
+                    },
+                    {
+                        id: "s2",
+                        nis: "1900",
+                        nisn: "0138763804",
+                        nama: "Wildan Aqil Ahnaf",
+                        tempatLahir: "Jakarta",
+                        tglLahir: "18 Juni 2013",
+                        ortu: "Sunata",
+                        noIjazah: `DN-01/D-SD/${String(gradYear).slice(-2)}/0002`,
+                        status: "LULUS",
+                        scores: {
+                            "SEM_5_1": { "PAI": 63, "PANCASILA": 50, "BINDO": 88, "MTK": 57, "IPAS": 50, "PJOK": 50, "SENI": 60, "BING": 84, "BJAWA": 86 },
+                            "SEM_5_2": { "PAI": 63, "PANCASILA": 45, "BINDO": 88, "MTK": 57, "IPAS": 40, "PJOK": 45, "SENI": 60, "BING": 84, "BJAWA": 86 },
+                            "SEM_6_1": { "PAI": 63, "PANCASILA": 30, "BINDO": 88, "MTK": 57, "IPAS": 30, "PJOK": 30, "SENI": 60, "BING": 84, "BJAWA": 86 },
+                            "SEM_6_2": { "PAI": 63, "PANCASILA": 24, "BINDO": 88, "MTK": 57, "IPAS": 27, "PJOK": 26, "SENI": 59, "BING": 84, "BJAWA": 86 },
+                            "UJIAN_AKHIR": { "PAI": 63.18, "PANCASILA": 24.90, "BINDO": 88.08, "MTK": 57.75, "IPAS": 27.00, "PJOK": 26.40, "SENI": 59.85, "BING": 84.75, "BJAWA": 86.25 }
+                        }
                     }
-                }
-            ],
+                ] : []
+            };
+        }
+
+        function extractGraduationYear(tpStr) {
+            const str = String(tpStr || "2025/2026").trim();
+            const parts = str.split('/');
+            if (parts.length === 2 && /^\d{4}$/.test(parts[1].trim())) {
+                return parts[1].trim();
+            }
+            const match = str.match(/(\d{4})$/);
+            return match ? match[1] : String(new Date().getFullYear());
+        }
+
+        function formatDocNumber(template, tpStr) {
+            const gradYear = extractGraduationYear(tpStr || state.config.tp);
+            return String(template || '').replace(/\{TAHUN\}/gi, gradYear);
+        }
+
+        // STORE MULTI-TAHUN
+        let multiYearStore = {
+            activeYear: "2025/2026",
+            years: {
+                "2025/2026": createDefaultYearState("2025/2026", true)
+            }
+        };
+
+        // `state` menunjuk pada tahun pelajaran aktif saat ini
+        let state = Object.assign({}, multiYearStore.years["2025/2026"], {
             currentTab: "beranda",
             activeComponentId: null,
             selectedStudentId: "s1",
             hasUnsavedScores: false
-        };
+        });
+
+        function getMapelListForYear(yearObj) {
+            return (yearObj && Array.isArray(yearObj.subjects) && yearObj.subjects.length > 0)
+                ? yearObj.subjects
+                : DEFAULT_MAPEL_LIST;
+        }
 
         function getMapelList() {
-            return (Array.isArray(state.subjects) && state.subjects.length > 0) ? state.subjects : DEFAULT_MAPEL_LIST;
+            return getMapelListForYear(state);
+        }
+
+        function isCurrentYearLocked() {
+            return Boolean(state.locked);
+        }
+
+        function syncActiveStateToStore() {
+            const yearKey = multiYearStore.activeYear;
+            multiYearStore.years[yearKey] = {
+                locked: Boolean(state.locked),
+                config: state.config,
+                subjects: state.subjects,
+                components: state.components,
+                examComponent: state.examComponent,
+                students: state.students
+            };
         }
 
         function setUnsavedBadge(isDirty) {
@@ -788,7 +980,93 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage();
-            ensureStateCompatibility();
+            ensureAllYearsCompatibility();
+            bindActiveYearToState(multiYearStore.activeYear);
+            refreshAllUIForActiveYear();
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (state.hasUnsavedScores) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        function ensureYearCompatibility(yearObj, yearKey) {
+            if (!yearObj.config) yearObj.config = {};
+            yearObj.config.tp = yearKey;
+            if (yearObj.locked === undefined) yearObj.locked = false;
+            if (!Array.isArray(yearObj.subjects) || yearObj.subjects.length === 0) {
+                yearObj.subjects = JSON.parse(JSON.stringify(DEFAULT_MAPEL_LIST));
+            }
+            if (!Array.isArray(yearObj.components) || yearObj.components.length === 0) {
+                yearObj.components = createDefaultYearState(yearKey, false).components;
+            }
+            const gradYear = extractGraduationYear(yearKey);
+            if (yearObj.config.semStartOrder === undefined) yearObj.config.semStartOrder = 1;
+            if (yearObj.config.semEndOrder === undefined) yearObj.config.semEndOrder = yearObj.components.length || 4;
+            if (yearObj.config.bobotRapor === undefined) yearObj.config.bobotRapor = 70;
+            if (yearObj.config.bobotUjian === undefined) yearObj.config.bobotUjian = 30;
+            if (!yearObj.config.labelUjian) yearObj.config.labelUjian = "Nilai ASAJ-US";
+            if (!yearObj.config.tanggalLulus) yearObj.config.tanggalLulus = `Limbangan, 2 Juni ${gradYear}`;
+            if (!yearObj.config.tanggalTranskrip) yearObj.config.tanggalTranskrip = `Pemalang, 31 Juli ${gradYear}`;
+            if (!yearObj.config.noPengumuman) yearObj.config.noPengumuman = "400.3.5/025/sdn03limbangan/{TAHUN}";
+            if (!yearObj.config.noSKL) yearObj.config.noSKL = "400.3.11.1/111202666557290/sdn03limbangan/{TAHUN}";
+            if (!yearObj.config.noTranskrip) yearObj.config.noTranskrip = "400.3.11.1/87/Sdn03limbangan/{TAHUN}";
+            if (yearObj.config.minLulusAvg === undefined) yearObj.config.minLulusAvg = 60;
+            if (!yearObj.config.paperSize || !["A4", "HVS"].includes(yearObj.config.paperSize)) yearObj.config.paperSize = "A4";
+            if (yearObj.config.showQRCode === undefined) yearObj.config.showQRCode = true;
+            if (yearObj.config.qrPrefix === undefined) yearObj.config.qrPrefix = "";
+            if (yearObj.config.signatureImage === undefined) yearObj.config.signatureImage = "";
+            if (yearObj.config.stampImage === undefined) yearObj.config.stampImage = "";
+            if (!yearObj.config.lastBackupAt) yearObj.config.lastBackupAt = "";
+            if (!yearObj.examComponent) yearObj.examComponent = { id: "exam_main", code: "UJIAN_AKHIR", active: true, locked: false };
+            if (!Array.isArray(yearObj.students)) yearObj.students = [];
+
+            yearObj.components.forEach((c, idx) => {
+                if (c.order === undefined) c.order = idx + 1;
+                if (c.locked === undefined) c.locked = false;
+            });
+            if (yearObj.examComponent.locked === undefined) yearObj.examComponent.locked = false;
+        }
+
+        function ensureAllYearsCompatibility() {
+            if (!multiYearStore || typeof multiYearStore.years !== 'object' || Object.keys(multiYearStore.years).length === 0) {
+                multiYearStore = {
+                    activeYear: "2025/2026",
+                    years: { "2025/2026": createDefaultYearState("2025/2026", true) }
+                };
+            }
+            Object.keys(multiYearStore.years).forEach(yKey => {
+                ensureYearCompatibility(multiYearStore.years[yKey], yKey);
+            });
+            if (!multiYearStore.activeYear || !multiYearStore.years[multiYearStore.activeYear]) {
+                multiYearStore.activeYear = Object.keys(multiYearStore.years).sort()[0];
+            }
+        }
+
+        function bindActiveYearToState(yearKey) {
+            const yearData = multiYearStore.years[yearKey];
+            const prevTab = state.currentTab || "beranda";
+            const prevCmp = state.activeComponentId || null;
+
+            state = {
+                locked: Boolean(yearData.locked),
+                config: yearData.config,
+                subjects: yearData.subjects,
+                components: yearData.components,
+                examComponent: yearData.examComponent,
+                students: yearData.students,
+                currentTab: prevTab,
+                activeComponentId: prevCmp,
+                selectedStudentId: yearData.students.length > 0 ? yearData.students[0].id : "",
+                hasUnsavedScores: false
+            };
+        }
+
+        function refreshAllUIForActiveYear() {
+            populateYearSelectors();
+            updateYearLockUI();
             populateMapelFilter();
             populateRekapSemesterSelectors();
             renderSidebarComponents();
@@ -800,45 +1078,197 @@
             applyPaperSize(state.config.paperSize || "A4");
             populateStudentSelector();
             setUnsavedBadge(false);
-        });
+        }
 
-        window.addEventListener('beforeunload', (e) => {
+        function populateYearSelectors() {
+            const sortedYears = Object.keys(multiYearStore.years).sort();
+            const globalSel = document.getElementById('global-year-selector');
+            if (globalSel) {
+                globalSel.innerHTML = '';
+                sortedYears.forEach(yr => {
+                    const isLocked = multiYearStore.years[yr].locked ? ' 🔒' : '';
+                    globalSel.innerHTML += `<option value="${yr}">${yr}${isLocked}</option>`;
+                });
+                globalSel.value = multiYearStore.activeYear;
+            }
+
+            const rekapYearSel = document.getElementById('rekap-year-filter');
+            if (rekapYearSel) {
+                const prevVal = rekapYearSel.value;
+                rekapYearSel.innerHTML = '';
+                sortedYears.forEach(yr => {
+                    rekapYearSel.innerHTML += `<option value="${yr}">${yr}${yr === multiYearStore.activeYear ? ' (Aktif)' : ''}</option>`;
+                });
+                rekapYearSel.value = (prevVal && sortedYears.includes(prevVal)) ? prevVal : multiYearStore.activeYear;
+            }
+
+            const ijazahYearSel = document.getElementById('filter-year-ijazah');
+            if (ijazahYearSel) {
+                const prevVal = ijazahYearSel.value;
+                ijazahYearSel.innerHTML = '';
+                sortedYears.forEach(yr => {
+                    ijazahYearSel.innerHTML += `<option value="${yr}">Tahun: ${yr}</option>`;
+                });
+                ijazahYearSel.innerHTML += `<option value="ALL_YEARS">Semua Tahun (Arsip)</option>`;
+                ijazahYearSel.value = (prevVal && (sortedYears.includes(prevVal) || prevVal === 'ALL_YEARS')) ? prevVal : multiYearStore.activeYear;
+            }
+        }
+
+        function updateYearLockUI() {
+            const locked = isCurrentYearLocked();
+            const badge = document.getElementById('year-lock-badge');
+            const lockBtn = document.getElementById('btn-lock-year');
+            if (badge) {
+                if (locked) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+            }
+            if (lockBtn) {
+                lockBtn.innerHTML = locked
+                    ? '<i class="fa-solid fa-lock text-amber-700"></i>'
+                    : '<i class="fa-solid fa-lock-open text-slate-600"></i>';
+                lockBtn.title = locked
+                    ? 'Tahun pelajaran ini dikunci (klik untuk membuka kunci)'
+                    : 'Kunci tahun pelajaran ini agar data arsip tidak berubah';
+            }
+        }
+
+        function switchAcademicYear(targetYear) {
+            if (!multiYearStore.years[targetYear]) return;
             if (state.hasUnsavedScores) {
-                e.preventDefault();
-                e.returnValue = '';
+                const proceed = confirm("Ada perubahan nilai yang belum disimpan pada tahun pelajaran ini. Pindah tahun tanpa menyimpan?");
+                if (!proceed) {
+                    const globalSel = document.getElementById('global-year-selector');
+                    if (globalSel) globalSel.value = multiYearStore.activeYear;
+                    return;
+                }
             }
-        });
 
-        function ensureStateCompatibility() {
-            if (!state.config) state.config = {};
-            if (!Array.isArray(state.subjects) || state.subjects.length === 0) {
-                state.subjects = [...DEFAULT_MAPEL_LIST];
+            syncActiveStateToStore();
+            multiYearStore.activeYear = targetYear;
+            bindActiveYearToState(targetYear);
+            saveToLocalStorage();
+            refreshAllUIForActiveYear();
+
+            if (state.currentTab === 'inputnilai' && state.activeComponentId) {
+                const exists = state.activeComponentId === state.examComponent.id || state.components.some(c => c.id === state.activeComponentId);
+                if (exists) switchTab('inputnilai', state.activeComponentId);
+                else switchTab('beranda');
+            } else {
+                switchTab(state.currentTab || 'beranda');
             }
-            if (state.config.semStartOrder === undefined) state.config.semStartOrder = 1;
-            if (state.config.semEndOrder === undefined) state.config.semEndOrder = state.components.length || 4;
-            if (state.config.bobotRapor === undefined) state.config.bobotRapor = 70;
-            if (state.config.bobotUjian === undefined) state.config.bobotUjian = 30;
-            if (!state.config.labelUjian) state.config.labelUjian = "Nilai ASAJ-US";
-            if (!state.config.tanggalTranskrip) state.config.tanggalTranskrip = "Pemalang, 31 Juli 2026";
-            if (!state.config.noPengumuman) state.config.noPengumuman = "400.3.5/025/sdn03limbangan/2026";
-            if (!state.config.noSKL) state.config.noSKL = "400.3.11.1/111202666557290/sdn03limbangan/2026";
-            if (!state.config.noTranskrip) state.config.noTranskrip = "400.3.11.1/87/Sdn03limbangan/2026";
-            if (state.config.minLulusAvg === undefined) state.config.minLulusAvg = 60;
-            if (!state.config.paperSize || !["A4", "HVS"].includes(state.config.paperSize)) state.config.paperSize = "A4";
-            if (state.config.showQRCode === undefined) state.config.showQRCode = true;
-            if (state.config.qrPrefix === undefined) state.config.qrPrefix = "";
-            if (state.config.signatureImage === undefined) state.config.signatureImage = "";
-            if (state.config.stampImage === undefined) state.config.stampImage = "";
-            if (!state.examComponent) state.examComponent = { id: "exam_main", code: "UJIAN_AKHIR", active: true };
+        }
 
-            if (!state.config.lastBackupAt) state.config.lastBackupAt = "";
-            state.components.forEach((c, idx) => {
-                if (c.order === undefined) c.order = idx + 1;
-                if (c.locked === undefined) c.locked = false;
+        function toggleActiveYearLock() {
+            const newLock = !isCurrentYearLocked();
+            state.locked = newLock;
+            saveToLocalStorage();
+            updateYearLockUI();
+            populateYearSelectors();
+            renderDashboardStats();
+            if (state.currentTab === 'inputnilai' && state.activeComponentId) {
+                renderInputNilai(state.activeComponentId);
+            }
+            alert(newLock
+                ? `Tahun Pelajaran ${multiYearStore.activeYear} berhasil DIKUNCI (mode baca/arsip).`
+                : `Kunci Tahun Pelajaran ${multiYearStore.activeYear} DIBUKA (mode edit aktif).`
+            );
+        }
+
+        function openNewYearModal() {
+            const sortedYears = Object.keys(multiYearStore.years).sort();
+            const latestYear = sortedYears[sortedYears.length - 1] || "2025/2026";
+            const parts = latestYear.split('/');
+            let suggestedNext = "";
+            if (parts.length === 2 && !isNaN(Number(parts[0])) && !isNaN(Number(parts[1]))) {
+                suggestedNext = `${Number(parts[0]) + 1}/${Number(parts[1]) + 1}`;
+            }
+
+            document.getElementById('new-year-label').value = suggestedNext;
+            const cloneSel = document.getElementById('new-year-clone-source');
+            cloneSel.innerHTML = '';
+            sortedYears.forEach(yr => {
+                cloneSel.innerHTML += `<option value="${yr}">${yr}</option>`;
             });
-            if (state.examComponent && state.examComponent.locked === undefined) {
-                state.examComponent.locked = false;
+            cloneSel.value = multiYearStore.activeYear;
+            document.getElementById('new-year-copy-students').checked = false;
+            document.getElementById('modal-new-year').classList.remove('hidden');
+        }
+
+        function closeNewYearModal() {
+            document.getElementById('modal-new-year').classList.add('hidden');
+        }
+
+        function createAcademicYear() {
+            const rawYear = (document.getElementById('new-year-label').value || "").trim();
+            if (!rawYear) {
+                alert("Masukkan label tahun pelajaran baru (contoh: 2026/2027).");
+                return;
             }
+            if (multiYearStore.years[rawYear]) {
+                alert(`Tahun pelajaran ${rawYear} sudah ada.`);
+                return;
+            }
+
+            syncActiveStateToStore();
+            const sourceYearKey = document.getElementById('new-year-clone-source').value || multiYearStore.activeYear;
+            const copyStudents = document.getElementById('new-year-copy-students').checked;
+            const sourceObj = multiYearStore.years[sourceYearKey];
+            const gradYear = extractGraduationYear(rawYear);
+
+            const clonedConfig = JSON.parse(JSON.stringify(sourceObj.config));
+            clonedConfig.tp = rawYear;
+            clonedConfig.tanggalLulus = `Limbangan, 2 Juni ${gradYear}`;
+            clonedConfig.tanggalTranskrip = `Pemalang, 31 Juli ${gradYear}`;
+            clonedConfig.lastBackupAt = "";
+
+            const clonedStudents = copyStudents
+                ? sourceObj.students.map((s, idx) => ({
+                    id: `s_${Date.now()}_${idx}`,
+                    nis: s.nis,
+                    nisn: s.nisn,
+                    nama: s.nama,
+                    tempatLahir: s.tempatLahir,
+                    tglLahir: s.tglLahir,
+                    ortu: s.ortu,
+                    noIjazah: "",
+                    status: "LULUS",
+                    scores: {}
+                }))
+                : [];
+
+            multiYearStore.years[rawYear] = {
+                locked: false,
+                config: clonedConfig,
+                subjects: JSON.parse(JSON.stringify(sourceObj.subjects)),
+                components: JSON.parse(JSON.stringify(sourceObj.components)).map(c => ({ ...c, locked: false })),
+                examComponent: { ...JSON.parse(JSON.stringify(sourceObj.examComponent)), locked: false },
+                students: clonedStudents
+            };
+
+            multiYearStore.activeYear = rawYear;
+            bindActiveYearToState(rawYear);
+            saveToLocalStorage();
+            closeNewYearModal();
+            refreshAllUIForActiveYear();
+            switchTab('beranda');
+            alert(`Tahun Pelajaran ${rawYear} berhasil dibuat dan diaktifkan!`);
+        }
+
+        function deleteAcademicYear(yearKey) {
+            const allKeys = Object.keys(multiYearStore.years);
+            if (allKeys.length <= 1) {
+                alert("Minimal harus tersisa 1 tahun pelajaran di dalam aplikasi.");
+                return;
+            }
+            if (!confirm(`Hapus permanen seluruh arsip Tahun Pelajaran ${yearKey}?`)) return;
+
+            delete multiYearStore.years[yearKey];
+            if (multiYearStore.activeYear === yearKey) {
+                multiYearStore.activeYear = Object.keys(multiYearStore.years).sort()[0];
+                bindActiveYearToState(multiYearStore.activeYear);
+            }
+            saveToLocalStorage();
+            refreshAllUIForActiveYear();
         }
 
         function applyPaperSize(size) {
@@ -853,7 +1283,6 @@
 
             const styleEl = document.getElementById('dynamic-print-page-style');
             if (styleEl) {
-                // A4: 210mm x 297mm | HVS (F4/Folio): 215mm x 330mm
                 const pageDim = normalized === "HVS" ? "215mm 330mm portrait" : "210mm 297mm portrait";
                 styleEl.innerHTML = `@media print { @page { size: ${pageDim}; margin: 10mm 12mm 10mm 12mm; } }`;
             }
@@ -867,27 +1296,58 @@
         }
 
         function saveToLocalStorage() {
-            const payload = Object.assign({}, state, { hasUnsavedScores: false });
-            localStorage.setItem('APP_NILAI_IJAZAH_STATE_V5', JSON.stringify(payload));
+            syncActiveStateToStore();
+            localStorage.setItem(STORAGE_MULTI_KEY, JSON.stringify(multiYearStore));
             setUnsavedBadge(false);
         }
 
         function loadFromLocalStorage() {
-            const saved = localStorage.getItem('APP_NILAI_IJAZAH_STATE_V5')
+            const multiSaved = localStorage.getItem(STORAGE_MULTI_KEY);
+            if (multiSaved) {
+                try {
+                    const parsed = JSON.parse(multiSaved);
+                    if (parsed && parsed.years && typeof parsed.years === 'object') {
+                        multiYearStore = parsed;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // Migrasi otomatis dari versi single-year sebelumnya (V1 - V5)
+            const legacySaved = localStorage.getItem('APP_NILAI_IJAZAH_STATE_V5')
                 || localStorage.getItem('APP_NILAI_IJAZAH_STATE_V4')
                 || localStorage.getItem('APP_NILAI_IJAZAH_STATE_V3')
                 || localStorage.getItem('APP_NILAI_IJAZAH_STATE_V2')
                 || localStorage.getItem('APP_NILAI_IJAZAH_STATE_V1');
-            if (saved) {
+
+            if (legacySaved) {
                 try {
-                    const parsed = JSON.parse(saved);
-                    state = Object.assign({}, state, parsed);
+                    const parsedLegacy = JSON.parse(legacySaved);
+                    const legacyYear = (parsedLegacy.config && parsedLegacy.config.tp) ? parsedLegacy.config.tp : "2025/2026";
+                    multiYearStore = {
+                        activeYear: legacyYear,
+                        years: {
+                            [legacyYear]: {
+                                locked: false,
+                                config: parsedLegacy.config || createDefaultYearState(legacyYear, false).config,
+                                subjects: parsedLegacy.subjects || DEFAULT_MAPEL_LIST,
+                                components: parsedLegacy.components || createDefaultYearState(legacyYear, false).components,
+                                examComponent: parsedLegacy.examComponent || { id: "exam_main", code: "UJIAN_AKHIR", active: true, locked: false },
+                                students: parsedLegacy.students || []
+                            }
+                        }
+                    };
                 } catch (e) {}
             }
         }
 
         // UPLOAD TANDA TANGAN & STEMPEL (BASE64)
         function handleImageUpload(e, configKey) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                e.target.value = "";
+                return;
+            }
             const file = e.target.files[0];
             if (!file) return;
             if (file.size > 1024 * 1024) {
@@ -905,6 +1365,10 @@
         }
 
         function clearSignatureOrStamp(configKey) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             state.config[configKey] = "";
             updateAssetPreviews();
             saveToLocalStorage();
@@ -940,21 +1404,46 @@
             }
         }
 
-        // BACKUP & RESTORE JSON
-        function backupStateJSON() {
+        // BACKUP & RESTORE JSON (MENDUKUNG TAHUN AKTIF MAUPUN SEMUA TAHUN)
+        function backupStateJSON(scope = 'ACTIVE') {
             const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
             state.config.lastBackupAt = nowStr;
             saveToLocalStorage();
             renderDashboardStats();
 
-            const dataStr = JSON.stringify(Object.assign({}, state, { hasUnsavedScores: false }), null, 2);
-            const blob = new Blob([dataStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Backup_Nilai_Ijazah_${state.config.sekolah.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
+            const safeSchool = state.config.sekolah.replace(/\s+/g, '_');
+            const dateTag = new Date().toISOString().slice(0, 10);
+
+            if (scope === 'ALL') {
+                const payload = {
+                    format: "MULTI_YEAR_ARCHIVE_V1",
+                    exportedAt: nowStr,
+                    activeYear: multiYearStore.activeYear,
+                    years: multiYearStore.years
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Backup_Semua_Tahun_${safeSchool}_${dateTag}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                const safeYear = multiYearStore.activeYear.replace(/\//g, '-');
+                const payload = {
+                    format: "SINGLE_YEAR_ARCHIVE_V1",
+                    exportedAt: nowStr,
+                    yearKey: multiYearStore.activeYear,
+                    yearData: multiYearStore.years[multiYearStore.activeYear]
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Backup_Tahun_${safeYear}_${safeSchool}_${dateTag}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
         }
 
         function restoreStateJSON(e) {
@@ -964,24 +1453,47 @@
             reader.onload = function(evt) {
                 try {
                     const parsed = JSON.parse(evt.target.result);
-                    if (!parsed || !Array.isArray(parsed.students)) {
-                        alert("File JSON tidak valid.");
-                        return;
+                    if (parsed && parsed.format === "MULTI_YEAR_ARCHIVE_V1" && parsed.years) {
+                        multiYearStore.years = Object.assign({}, multiYearStore.years, parsed.years);
+                        if (parsed.activeYear && multiYearStore.years[parsed.activeYear]) {
+                            multiYearStore.activeYear = parsed.activeYear;
+                        }
+                        ensureAllYearsCompatibility();
+                        bindActiveYearToState(multiYearStore.activeYear);
+                        saveToLocalStorage();
+                        refreshAllUIForActiveYear();
+                        switchTab('beranda');
+                        alert("Arsip JSON semua tahun berhasil dipulihkan!");
+                    } else if (parsed && parsed.format === "SINGLE_YEAR_ARCHIVE_V1" && parsed.yearKey && parsed.yearData) {
+                        multiYearStore.years[parsed.yearKey] = parsed.yearData;
+                        multiYearStore.activeYear = parsed.yearKey;
+                        ensureAllYearsCompatibility();
+                        bindActiveYearToState(multiYearStore.activeYear);
+                        saveToLocalStorage();
+                        refreshAllUIForActiveYear();
+                        switchTab('beranda');
+                        alert(`Arsip JSON Tahun Pelajaran ${parsed.yearKey} berhasil dipulihkan!`);
+                    } else if (parsed && Array.isArray(parsed.students)) {
+                        // Kompatibilitas mundur dengan backup JSON lama
+                        const targetYear = (parsed.config && parsed.config.tp) ? parsed.config.tp : multiYearStore.activeYear;
+                        multiYearStore.years[targetYear] = {
+                            locked: false,
+                            config: parsed.config || state.config,
+                            subjects: parsed.subjects || state.subjects,
+                            components: parsed.components || state.components,
+                            examComponent: parsed.examComponent || state.examComponent,
+                            students: parsed.students
+                        };
+                        multiYearStore.activeYear = targetYear;
+                        ensureAllYearsCompatibility();
+                        bindActiveYearToState(targetYear);
+                        saveToLocalStorage();
+                        refreshAllUIForActiveYear();
+                        switchTab('beranda');
+                        alert(`Data backup JSON berhasil dipulihkan ke Tahun ${targetYear}!`);
+                    } else {
+                        alert("Format file JSON tidak dikenali.");
                     }
-                    state = Object.assign({}, state, parsed, { hasUnsavedScores: false });
-                    ensureStateCompatibility();
-                    saveToLocalStorage();
-                    populateMapelFilter();
-                    populateRekapSemesterSelectors();
-                    renderSidebarComponents();
-                    renderDashboardStats();
-                    renderDataSiswa();
-                    renderMapelSettings();
-                    renderKomponenSettings();
-                    fillSettingsForm();
-                    populateStudentSelector();
-                    switchTab('beranda');
-                    alert("Data backup JSON berhasil dipulihkan!");
                 } catch (err) {
                     alert("Gagal membaca file JSON: " + err.message);
                 }
@@ -1009,7 +1521,9 @@
             const endSel = document.getElementById('rekap-sem-end');
             if (!startSel || !endSel) return;
 
-            const sorted = [...state.components].filter(c => c.active).sort((a, b) => Number(a.order) - Number(b.order));
+            const rekapYearKey = document.getElementById('rekap-year-filter')?.value || multiYearStore.activeYear;
+            const yearObj = multiYearStore.years[rekapYearKey] || state;
+            const sorted = [...yearObj.components].filter(c => c.active).sort((a, b) => Number(a.order) - Number(b.order));
             startSel.innerHTML = '';
             endSel.innerHTML = '';
 
@@ -1019,34 +1533,35 @@
             });
 
             if (sorted.length > 0) {
-                const startVal = sorted.some(s => Number(s.order) === Number(state.config.semStartOrder))
-                    ? state.config.semStartOrder
+                const startVal = sorted.some(s => Number(s.order) === Number(yearObj.config.semStartOrder))
+                    ? yearObj.config.semStartOrder
                     : sorted[0].order;
-                const endVal = sorted.some(s => Number(s.order) === Number(state.config.semEndOrder))
-                    ? state.config.semEndOrder
+                const endVal = sorted.some(s => Number(s.order) === Number(yearObj.config.semEndOrder))
+                    ? yearObj.config.semEndOrder
                     : sorted[sorted.length - 1].order;
                 startSel.value = startVal;
                 endSel.value = endVal;
             }
         }
 
-        function getRekapSemestersInRange() {
+        function getRekapSemestersInRange(yearObj = state) {
             const startEl = document.getElementById('rekap-sem-start');
             const endEl = document.getElementById('rekap-sem-end');
-            const sOrd = startEl && startEl.value !== '' ? Number(startEl.value) : Number(state.config.semStartOrder || 1);
-            const eOrd = endEl && endEl.value !== '' ? Number(endEl.value) : Number(state.config.semEndOrder || 999);
+            const sOrd = startEl && startEl.value !== '' ? Number(startEl.value) : Number(yearObj.config.semStartOrder || 1);
+            const eOrd = endEl && endEl.value !== '' ? Number(endEl.value) : Number(yearObj.config.semEndOrder || 999);
             const minOrd = Math.min(sOrd, eOrd);
             const maxOrd = Math.max(sOrd, eOrd);
 
-            return state.components
+            return yearObj.components
                 .filter(c => c.active && Number(c.order) >= minOrd && Number(c.order) <= maxOrd)
                 .sort((a, b) => Number(a.order) - Number(b.order));
         }
 
         function onRekapRangeChange() {
+            const rekapYearKey = document.getElementById('rekap-year-filter')?.value || multiYearStore.activeYear;
             const startEl = document.getElementById('rekap-sem-start');
             const endEl = document.getElementById('rekap-sem-end');
-            if (startEl && endEl) {
+            if (startEl && endEl && rekapYearKey === multiYearStore.activeYear && !isCurrentYearLocked()) {
                 state.config.semStartOrder = Number(startEl.value);
                 state.config.semEndOrder = Number(endEl.value);
                 saveToLocalStorage();
@@ -1088,41 +1603,49 @@
                     ? { id: state.examComponent.id, code: state.examComponent.code, label: state.config.labelUjian }
                     : state.components.find(c => c.id === componentId);
 
-                document.getElementById('input-component-title').innerText = `Input Nilai: ${cmp.label}`;
+                document.getElementById('input-component-title').innerText = `Input Nilai: ${cmp.label} (${multiYearStore.activeYear})`;
                 document.getElementById('input-component-desc').innerText = isExam
                     ? `Komponen Ujian Akhir (Bobot ${state.config.bobotUjian}%) | Panah ↑ ↓ ← → & Enter ke bawah aktif`
                     : `Komponen Semester (Urutan ke-${cmp.order}) | Panah ↑ ↓ ← → & Enter ke bawah aktif`;
                 pageTitle.innerText = `Input Nilai: ${cmp.label}`;
-                pageSub.innerText = isExam ? `Bobot Ujian Akhir: ${state.config.bobotUjian}%` : `Urutan Semester: ${cmp.order}`;
+                pageSub.innerText = `Tahun Pelajaran ${multiYearStore.activeYear} • ${isExam ? `Bobot Ujian: ${state.config.bobotUjian}%` : `Urutan Semester: ${cmp.order}`}`;
+                const searchInput = document.getElementById('search-input-nilai');
+                if (searchInput) searchInput.value = '';
                 document.getElementById('tab-inputnilai').classList.remove('hidden');
                 renderInputNilai(componentId);
             } else {
                 document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
-                if (tabId === 'beranda') { pageTitle.innerText = "Beranda Dashboard"; renderDashboardStats(); }
-                else if (tabId === 'datasiswa') { pageTitle.innerText = "Data Siswa"; renderDataSiswa(); }
+                if (tabId === 'beranda') { pageTitle.innerText = "Beranda Dashboard"; pageSub.innerText = `Tahun Pelajaran Aktif: ${multiYearStore.activeYear}`; renderDashboardStats(); }
+                else if (tabId === 'datasiswa') { pageTitle.innerText = "Data Siswa"; pageSub.innerText = `Tahun Pelajaran Aktif: ${multiYearStore.activeYear}`; renderDataSiswa(); }
                 else if (tabId === 'rekap') {
                     pageTitle.innerText = "Rekap Nilai Rapor Rentang Semester";
-                    pageSub.innerText = "Rekap nilai rapor dari semester tertentu sampai semester tertentu per mata pelajaran";
+                    pageSub.innerText = "Rekap nilai rapor per mata pelajaran dan filter tahun pelajaran";
+                    populateYearSelectors();
                     populateMapelFilter();
                     populateRekapSemesterSelectors();
                     renderRekapNilai();
                 }
-                else if (tabId === 'nilaiijazah') { pageTitle.innerText = "Nilai Ijazah"; pageSub.innerText = "Rekapitulasi akhir nilai ijazah per mata pelajaran"; renderNilaiIjazah(); }
-                else if (tabId === 'pengaturan') { pageTitle.innerText = "Pengaturan Dinamis"; renderMapelSettings(); renderKomponenSettings(); updateAssetPreviews(); }
+                else if (tabId === 'nilaiijazah') { pageTitle.innerText = "Nilai Ijazah"; pageSub.innerText = "Rekapitulasi akhir nilai ijazah per mata pelajaran"; populateYearSelectors(); renderNilaiIjazah(); }
+                else if (tabId === 'pengaturan') { pageTitle.innerText = "Pengaturan Dinamis"; pageSub.innerText = `Konfigurasi Tahun Pelajaran ${multiYearStore.activeYear}`; fillSettingsForm(); renderMapelSettings(); renderKomponenSettings(); updateAssetPreviews(); }
                 else if (['pengumuman', 'skl', 'transkrip', 'amplop'].includes(tabId)) {
                     docSelector.classList.remove('hidden');
+                    document.getElementById('doc-active-year-label').innerText = multiYearStore.activeYear;
                     renderActiveDoc();
                 }
             }
         }
 
-        function getSelectedSemestersInRange() {
-            const minOrd = Math.min(Number(state.config.semStartOrder || 1), Number(state.config.semEndOrder || 999));
-            const maxOrd = Math.max(Number(state.config.semStartOrder || 1), Number(state.config.semEndOrder || 999));
-            return state.components
+        function getSelectedSemestersInRangeForYear(yearObj = state) {
+            const minOrd = Math.min(Number(yearObj.config.semStartOrder || 1), Number(yearObj.config.semEndOrder || 999));
+            const maxOrd = Math.max(Number(yearObj.config.semStartOrder || 1), Number(yearObj.config.semEndOrder || 999));
+            return yearObj.components
                 .filter(c => c.active && Number(c.order) >= minOrd && Number(c.order) <= maxOrd)
                 .sort((a, b) => Number(a.order) - Number(b.order));
+        }
+
+        function getSelectedSemestersInRange() {
+            return getSelectedSemestersInRangeForYear(state);
         }
 
         function renderSidebarComponents() {
@@ -1135,7 +1658,7 @@
                 btn.id = `nav-cmp-${c.id}`;
                 btn.onclick = () => switchTab('inputnilai', c.id);
                 btn.className = "nav-btn w-full flex items-center space-x-3 px-3 py-2 rounded text-xs text-gray-200 hover:bg-[#444444] transition pl-6";
-                const lockBadge = c.locked ? '<i class="fa-solid fa-lock text-amber-400 text-[10px]" title="Terkunci"></i>' : '';
+                const lockBadge = (c.locked || isCurrentYearLocked()) ? '<i class="fa-solid fa-lock text-amber-400 text-[10px]" title="Terkunci"></i>' : '';
                 btn.innerHTML = `<i class="fa-regular fa-file-lines text-indigo-400"></i><span class="truncate">${c.label}</span><span class="ml-auto flex items-center space-x-1">${lockBadge}<span class="text-[10px] bg-gray-800 px-1.5 py-0.5 rounded text-gray-400 font-mono">#${c.order}</span></span>`;
                 container.appendChild(btn);
             });
@@ -1152,6 +1675,9 @@
 
         function renderDashboardStats() {
             document.getElementById('stat-total-siswa').innerText = state.students.length;
+            const tpLabelEl = document.getElementById('stat-label-tp');
+            if (tpLabelEl) tpLabelEl.innerText = multiYearStore.activeYear;
+
             const rangeSemesters = getSelectedSemestersInRange();
             document.getElementById('stat-komponen').innerText = rangeSemesters.length;
             document.getElementById('stat-total-bobot').innerText = `${state.config.bobotRapor}% : ${state.config.bobotUjian}%`;
@@ -1172,7 +1698,7 @@
             const startLabel = rangeSemesters.length > 0 ? rangeSemesters[0].label : "-";
             const endLabel = rangeSemesters.length > 0 ? rangeSemesters[rangeSemesters.length - 1].label : "-";
             document.getElementById('beranda-formula-info').innerHTML = `
-                Nilai Ijazah dihitung per mata pelajaran dari <b>${state.config.bobotRapor}%</b> rata-rata rapor rentang semester (<b>${startLabel}</b> s/d <b>${endLabel}</b>) ditambah <b>${state.config.bobotUjian}%</b> nilai <b>${state.config.labelUjian}</b>. Batas nilai rata-rata lulus: <b>${state.config.minLulusAvg}</b>.
+                Tahun Pelajaran <b>${multiYearStore.activeYear}</b>: Nilai Ijazah dihitung per mata pelajaran dari <b>${state.config.bobotRapor}%</b> rata-rata rapor rentang semester (<b>${startLabel}</b> s/d <b>${endLabel}</b>) ditambah <b>${state.config.bobotUjian}%</b> nilai <b>${state.config.labelUjian}</b>. Batas nilai rata-rata lulus: <b>${state.config.minLulusAvg}</b>.
             `;
 
             const backupEl = document.getElementById('beranda-last-backup');
@@ -1186,12 +1712,54 @@
             const auditEl = document.getElementById('beranda-audit-summary');
             if (auditEl) {
                 auditEl.innerHTML = `
-                    <b>Audit Integritas Data:</b> ${audit.studentsWithEmptyScores} siswa memiliki nilai kosong,
+                    <b>Audit Integritas Data (${multiYearStore.activeYear}):</b> ${audit.studentsWithEmptyScores} siswa memiliki nilai kosong,
                     ${audit.outOfRangeCount} entri nilai di luar rentang 0–100,
                     ${audit.missingNoIjazahCount} siswa belum memiliki Nomor Ijazah,
                     dan ${audit.duplicateNisnCount} NISN terdeteksi ganda.
                 `;
             }
+
+            renderMultiYearComparisonTable();
+        }
+
+        function renderMultiYearComparisonTable() {
+            const tbody = document.getElementById('multi-year-comparison-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const sortedYears = Object.keys(multiYearStore.years).sort();
+            sortedYears.forEach(yr => {
+                const yObj = multiYearStore.years[yr];
+                const totalS = yObj.students.length;
+                const lulusS = yObj.students.filter(s => s.status === 'LULUS').length;
+                const pctLulus = totalS > 0 ? ((lulusS / totalS) * 100).toFixed(1) + '%' : '-';
+
+                let avgClassIjazah = 0;
+                if (totalS > 0) {
+                    const sumAvgs = yObj.students.reduce((acc, s) => acc + getStudentAverageIjazahForYear(s, yObj), 0);
+                    avgClassIjazah = sumAvgs / totalS;
+                }
+
+                const isCurrent = yr === multiYearStore.activeYear;
+                const statusBadge = yObj.locked
+                    ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">Terkunci</span>'
+                    : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">Aktif</span>';
+
+                tbody.innerHTML += `
+                    <tr class="border-b ${isCurrent ? 'bg-indigo-50/50 font-semibold' : 'hover:bg-gray-50'}">
+                        <td class="px-3 py-2 font-bold text-gray-800">${yr} ${isCurrent ? '<span class="ml-1 text-[10px] text-indigo-700">(Sedang Dibuka)</span>' : ''}</td>
+                        <td class="px-3 py-2 text-center">${totalS}</td>
+                        <td class="px-3 py-2 text-center text-emerald-700 font-bold">${lulusS}</td>
+                        <td class="px-3 py-2 text-center">${pctLulus}</td>
+                        <td class="px-3 py-2 text-center font-bold text-teal-800">${totalS > 0 ? avgClassIjazah.toFixed(2) : '-'}</td>
+                        <td class="px-3 py-2 text-center">${statusBadge}</td>
+                        <td class="px-3 py-2 text-center space-x-1">
+                            ${!isCurrent ? `<button onclick="switchAcademicYear('${yr}')" class="px-2 py-0.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold">Buka</button>` : ''}
+                            ${sortedYears.length > 1 ? `<button onclick="deleteAcademicYear('${yr}')" title="Hapus arsip tahun ini" class="px-2 py-0.5 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
         }
 
         function auditDataIntegrity(studentsList) {
@@ -1232,15 +1800,23 @@
             return { studentsWithEmptyScores, outOfRangeCount, missingNoIjazahCount, duplicateNisnCount };
         }
 
-        function getStudentAverageIjazah(student) {
-            const mapels = getMapelList();
+        function getStudentAverageIjazahForYear(student, yearObj = state) {
+            const mapels = getMapelListForYear(yearObj);
             if (mapels.length === 0) return 0;
             let sum = 0;
-            mapels.forEach(m => { sum += calculateFinalScore(student, m.code); });
+            mapels.forEach(m => { sum += calculateFinalScoreForYear(student, m.code, yearObj); });
             return sum / mapels.length;
         }
 
+        function getStudentAverageIjazah(student) {
+            return getStudentAverageIjazahForYear(student, state);
+        }
+
         function applyAutoGraduationStatus() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             const minAvg = Number(state.config.minLulusAvg ?? 60);
             let lulusCount = 0;
             state.students.forEach(s => {
@@ -1254,22 +1830,44 @@
             alert(`Status kelulusan diperbarui (batas rata-rata minimal ${minAvg}): ${lulusCount} LULUS dari ${state.students.length} siswa.`);
         }
 
-        // DATA SISWA MANAGEMENT
+        // DATA SISWA MANAGEMENT (MENDUKUNG FILTER TAHUN AKTIF / SEMUA TAHUN)
         function renderDataSiswa() {
             const tbody = document.getElementById('table-siswa-body');
             const search = document.getElementById('search-siswa').value.toLowerCase();
+            const yearFilter = document.getElementById('filter-year-siswa')?.value || 'ACTIVE';
             tbody.innerHTML = '';
 
-            const filtered = state.students.filter(s => 
-                s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search) || String(s.nis).includes(search)
+            let combinedList = [];
+            if (yearFilter === 'ALL_YEARS') {
+                Object.keys(multiYearStore.years).sort().forEach(yr => {
+                    const yObj = multiYearStore.years[yr];
+                    yObj.students.forEach(s => {
+                        combinedList.push({ student: s, yearKey: yr, yearObj: yObj });
+                    });
+                });
+            } else {
+                state.students.forEach(s => {
+                    combinedList.push({ student: s, yearKey: multiYearStore.activeYear, yearObj: state });
+                });
+            }
+
+            const filtered = combinedList.filter(item =>
+                item.student.nama.toLowerCase().includes(search) ||
+                String(item.student.nisn).includes(search) ||
+                String(item.student.nis).includes(search) ||
+                item.yearKey.toLowerCase().includes(search)
             );
 
-            filtered.forEach((s, idx) => {
-                const avgIjazah = getStudentAverageIjazah(s);
-                const isBelowMin = avgIjazah < Number(state.config.minLulusAvg ?? 60);
+            filtered.forEach((item, idx) => {
+                const { student: s, yearKey, yearObj } = item;
+                const avgIjazah = getStudentAverageIjazahForYear(s, yearObj);
+                const isBelowMin = avgIjazah < Number(yearObj.config.minLulusAvg ?? 60);
+                const isEditable = yearKey === multiYearStore.activeYear && !isCurrentYearLocked();
+
                 tbody.innerHTML += `
                     <tr class="border-b hover:bg-gray-50">
                         <td class="px-3 py-2">${idx + 1}</td>
+                        <td class="px-3 py-2 font-mono text-[11px] font-bold text-indigo-700">${yearKey}</td>
                         <td class="px-3 py-2 font-mono font-bold">${s.nis} / ${s.nisn}</td>
                         <td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>
                         <td class="px-3 py-2">${s.tempatLahir}, ${s.tglLahir}</td>
@@ -1279,8 +1877,10 @@
                             <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${s.status === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${s.status}</span>
                         </td>
                         <td class="px-3 py-2 text-center space-x-1">
-                            <button onclick="editSiswa('${s.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteSiswa('${s.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fa-solid fa-trash"></i></button>
+                            ${isEditable ? `
+                                <button onclick="editSiswa('${s.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteSiswa('${s.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fa-solid fa-trash"></i></button>
+                            ` : `<span class="text-[10px] text-gray-400 italic">Arsip</span>`}
                         </td>
                     </tr>
                 `;
@@ -1288,7 +1888,11 @@
         }
 
         function openTambahSiswaModal() {
-            document.getElementById('modal-siswa-title').innerText = "Tambah Siswa Baru";
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
+            document.getElementById('modal-siswa-title').innerText = `Tambah Siswa Baru (${multiYearStore.activeYear})`;
             document.getElementById('edit-siswa-id').value = "";
             document.getElementById('m-nis').value = "";
             document.getElementById('m-nisn').value = "";
@@ -1303,6 +1907,10 @@
         function closeSiswaModal() { document.getElementById('modal-siswa').classList.add('hidden'); }
 
         function saveSiswa() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             const id = document.getElementById('edit-siswa-id').value || 's_' + Date.now();
             const nis = document.getElementById('m-nis').value;
             const nisn = document.getElementById('m-nisn').value;
@@ -1326,6 +1934,10 @@
         }
 
         function editSiswa(id) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             const s = state.students.find(item => item.id === id);
             if (!s) return;
             document.getElementById('modal-siswa-title').innerText = "Edit Data Siswa";
@@ -1342,6 +1954,10 @@
         }
 
         function deleteSiswa(id) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             if (confirm("Hapus data siswa ini?")) {
                 state.students = state.students.filter(s => s.id !== id);
                 saveToLocalStorage();
@@ -1357,17 +1973,81 @@
             return state.components.find(c => c.id === componentId);
         }
 
-        // INPUT NILAI + NAVIGASI KEYBOARD (PANAH & ENTER) + HIGHLIGHT KKM/KOSONG
+        // INPUT NILAI + NAVIGASI KEYBOARD (PANAH & ENTER)
         function isComponentLocked(componentId) {
+            if (isCurrentYearLocked()) return true;
             if (componentId === state.examComponent.id) return Boolean(state.examComponent.locked);
             const c = state.components.find(item => item.id === componentId);
             return Boolean(c && c.locked);
+        }
+
+        function updateInputComponentStats(cmpCode) {
+            const statsEl = document.getElementById('input-nilai-stats');
+            if (!statsEl) return;
+            const mapels = getMapelList();
+            let sum = 0;
+            let filledCount = 0;
+            let emptyCount = 0;
+
+            state.students.forEach(s => {
+                mapels.forEach(m => {
+                    const raw = s.scores && s.scores[cmpCode] ? s.scores[cmpCode][m.code] : undefined;
+                    if (raw === undefined || raw === '') {
+                        emptyCount++;
+                    } else {
+                        const num = Number(raw);
+                        if (!isNaN(num)) {
+                            sum += num;
+                            filledCount++;
+                        }
+                    }
+                });
+            });
+
+            const avgText = filledCount > 0 ? (sum / filledCount).toFixed(2) : "0.00";
+            statsEl.innerHTML = `
+                <span>Rata-rata Terisi: <b class="text-emerald-700">${avgText}</b></span>
+                <span>•</span>
+                <span>Terisi: <b>${filledCount}</b></span>
+                <span>•</span>
+                <span>Kosong: <b class="${emptyCount > 0 ? 'text-amber-700' : 'text-emerald-700'}">${emptyCount}</b></span>
+            `;
+        }
+
+        function fillEmptyComponentScoresWithZero() {
+            const cmp = getActiveComponentMeta(state.activeComponentId);
+            if (!cmp) return;
+            if (isComponentLocked(cmp.id)) {
+                alert(`Komponen "${cmp.label}" atau tahun pelajaran ini sedang dikunci.`);
+                return;
+            }
+            const mapels = getMapelList();
+            let updated = 0;
+            state.students.forEach(s => {
+                if (!s.scores) s.scores = {};
+                if (!s.scores[cmp.code]) s.scores[cmp.code] = {};
+                mapels.forEach(m => {
+                    const val = s.scores[cmp.code][m.code];
+                    if (val === undefined || val === '') {
+                        s.scores[cmp.code][m.code] = 0;
+                        updated++;
+                    }
+                });
+            });
+            if (updated === 0) {
+                alert("Tidak ada nilai kosong pada komponen ini.");
+                return;
+            }
+            setUnsavedBadge(true);
+            renderInputNilai(cmp.id);
+            alert(`${updated} nilai kosong diisi dengan 0 (klik "Simpan Nilai" untuk menyimpan permanen).`);
         }
 
         function renderInputNilai(componentId) {
             const cmp = getActiveComponentMeta(componentId);
             if (!cmp) return;
             const locked = isComponentLocked(componentId);
+            const search = (document.getElementById('search-input-nilai')?.value || '').toLowerCase().trim();
 
             const mapels = getMapelList();
             const thead = document.getElementById('input-nilai-thead');
@@ -1378,8 +2058,15 @@
             headerHTML += `</tr>`;
             thead.innerHTML = headerHTML;
 
+            const filteredStudents = state.students.filter(s =>
+                !search ||
+                String(s.nama || '').toLowerCase().includes(search) ||
+                String(s.nisn || '').toLowerCase().includes(search) ||
+                String(s.nis || '').toLowerCase().includes(search)
+            );
+
             tbody.innerHTML = '';
-            state.students.forEach((s, rIdx) => {
+            filteredStudents.forEach((s, rIdx) => {
                 if (!s.scores) s.scores = {};
                 if (!s.scores[cmp.code]) s.scores[cmp.code] = {};
                 let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${rIdx + 1}</td><td class="px-3 py-2 font-mono text-[11px]">${s.nisn}</td><td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
@@ -1398,6 +2085,8 @@
                 rowHTML += `</tr>`;
                 tbody.innerHTML += rowHTML;
             });
+
+            updateInputComponentStats(cmp.code);
         }
 
         function getScoreCellClass(rawVal) {
@@ -1424,6 +2113,9 @@
             );
             const nextClasses = getScoreCellClass(input.value).split(" ");
             input.classList.add(...nextClasses);
+            if (input.dataset.cmp) {
+                updateInputComponentStats(input.dataset.cmp);
+            }
         }
 
         function handleScoreGridKeydown(event, inputEl) {
@@ -1456,6 +2148,10 @@
         }
 
         function saveAllInputNilai() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             let hasInvalid = false;
             document.querySelectorAll('.score-input').forEach(input => {
                 const sId = input.dataset.student;
@@ -1483,6 +2179,10 @@
             }
 
             saveToLocalStorage();
+            if (state.activeComponentId) {
+                const cmp = getActiveComponentMeta(state.activeComponentId);
+                if (cmp) updateInputComponentStats(cmp.code);
+            }
             alert("Nilai berhasil disimpan!");
         }
 
@@ -1512,7 +2212,8 @@
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, cmp.code.slice(0, 31));
             const safeLabel = cmp.label.replace(/[^a-zA-Z0-9_-]/g, '_');
-            XLSX.writeFile(workbook, `Template_Nilai_${safeLabel}.xlsx`);
+            const safeYear = multiYearStore.activeYear.replace(/\//g, '-');
+            XLSX.writeFile(workbook, `Template_Nilai_${safeLabel}_${safeYear}.xlsx`);
         }
 
         function importComponentScoreExcel(e) {
@@ -1520,7 +2221,7 @@
             const cmp = getActiveComponentMeta(state.activeComponentId);
             if (!file || !cmp) return;
             if (isComponentLocked(cmp.id)) {
-                alert(`Komponen "${cmp.label}" sedang dikunci. Buka kunci di Pengaturan Dinamis terlebih dahulu sebelum mengimpor nilai.`);
+                alert(`Komponen "${cmp.label}" atau tahun pelajaran ini sedang dikunci.`);
                 e.target.value = "";
                 return;
             }
@@ -1581,7 +2282,7 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // RUMUS PERHITUNGAN RAPOR RENTANG & NILAI IJAZAH
+        // RUMUS PERHITUNGAN RAPOR RENTANG & NILAI IJAZAH (MENDUKUNG MULTI-TAHUN)
         function getRaporAverageForSemesters(student, mapelCode, semestersList) {
             if (!semestersList || semestersList.length === 0) return 0;
 
@@ -1597,44 +2298,59 @@
             return count > 0 ? (sum / count) : 0;
         }
 
-        function getRaporAverage(student, mapelCode) {
-            return getRaporAverageForSemesters(student, mapelCode, getSelectedSemestersInRange());
+        function getRaporAverageForYear(student, mapelCode, yearObj = state) {
+            return getRaporAverageForSemesters(student, mapelCode, getSelectedSemestersInRangeForYear(yearObj));
         }
 
-        function getExamScore(student, mapelCode) {
-            const examCode = (state.examComponent && state.examComponent.code) ? state.examComponent.code : "UJIAN_AKHIR";
+        function getRaporAverage(student, mapelCode) {
+            return getRaporAverageForYear(student, mapelCode, state);
+        }
+
+        function getExamScoreForYear(student, mapelCode, yearObj = state) {
+            const examCode = (yearObj.examComponent && yearObj.examComponent.code) ? yearObj.examComponent.code : "UJIAN_AKHIR";
             const raw = (student.scores && student.scores[examCode] && student.scores[examCode][mapelCode] !== undefined && student.scores[examCode][mapelCode] !== '')
                 ? Number(student.scores[examCode][mapelCode])
                 : 0;
             return raw;
         }
 
-        function calculateFinalScore(student, mapelCode) {
-            const raporAvg = getRaporAverage(student, mapelCode);
-            const examVal = getExamScore(student, mapelCode);
-            const wRapor = Number(state.config.bobotRapor || 0);
-            const wUjian = (state.examComponent && state.examComponent.active) ? Number(state.config.bobotUjian || 0) : 0;
+        function getExamScore(student, mapelCode) {
+            return getExamScoreForYear(student, mapelCode, state);
+        }
+
+        function calculateFinalScoreForYear(student, mapelCode, yearObj = state) {
+            const raporAvg = getRaporAverageForYear(student, mapelCode, yearObj);
+            const examVal = getExamScoreForYear(student, mapelCode, yearObj);
+            const wRapor = Number(yearObj.config.bobotRapor || 0);
+            const wUjian = (yearObj.examComponent && yearObj.examComponent.active) ? Number(yearObj.config.bobotUjian || 0) : 0;
             const totalBobot = wRapor + wUjian;
 
             if (totalBobot <= 0) return raporAvg;
             return ((raporAvg * wRapor) + (examVal * wUjian)) / totalBobot;
         }
 
-        // TAB REKAP NILAI RAPOR RENTANG SEMESTER PER MAPEL
+        function calculateFinalScore(student, mapelCode) {
+            return calculateFinalScoreForYear(student, mapelCode, state);
+        }
+
+        // TAB REKAP NILAI RAPOR RENTANG SEMESTER PER MAPEL (DENGAN FILTER TAHUN)
         function renderRekapNilai() {
             const thead = document.getElementById('rekap-thead');
             const tbody = document.getElementById('rekap-tbody');
+            const rekapYearKey = document.getElementById('rekap-year-filter')?.value || multiYearStore.activeYear;
+            const yearObj = multiYearStore.years[rekapYearKey] || state;
+
             const selectedMapel = document.getElementById('rekap-mapel-filter').value || 'ALL_MAPEL';
             const search = (document.getElementById('search-rekap')?.value || "").toLowerCase();
-            const rangeSemesters = getRekapSemestersInRange();
-            const mapels = getMapelList();
-            const minAvg = Number(state.config.minLulusAvg ?? 60);
+            const rangeSemesters = getRekapSemestersInRange(yearObj);
+            const mapels = getMapelListForYear(yearObj);
+            const minAvg = Number(yearObj.config.minLulusAvg ?? 60);
 
             const rangeText = rangeSemesters.length > 0
                 ? `${rangeSemesters[0].label} s/d ${rangeSemesters[rangeSemesters.length - 1].label} (${rangeSemesters.length} semester)`
                 : "Tidak ada semester aktif pada rentang terpilih";
 
-            const filteredStudents = state.students.filter(s =>
+            const filteredStudents = yearObj.students.filter(s =>
                 s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search)
             );
 
@@ -1642,7 +2358,7 @@
 
             if (selectedMapel === 'ALL_MAPEL') {
                 document.getElementById('rekap-subtitle-info').innerText =
-                    `Rentang Rapor: ${rangeText} | Rata-rata rapor per mata pelajaran pada rentang semester terpilih`;
+                    `Tahun ${rekapYearKey} | Rentang Rapor: ${rangeText} | Rata-rata rapor per mata pelajaran`;
 
                 let headHTML = `<tr><th class="px-3 py-2.5">No</th><th class="px-3 py-2.5">Nama Siswa</th>`;
                 mapels.forEach(m => {
@@ -1669,7 +2385,7 @@
             } else {
                 const mapelObj = mapels.find(m => m.code === selectedMapel) || { code: selectedMapel, name: selectedMapel };
                 document.getElementById('rekap-subtitle-info').innerText =
-                    `Mapel: ${mapelObj.code} (${mapelObj.name}) | Rentang Rapor: ${rangeText}`;
+                    `Tahun ${rekapYearKey} | Mapel: ${mapelObj.code} (${mapelObj.name}) | Rentang Rapor: ${rangeText}`;
 
                 let headHTML = `<tr><th class="px-3 py-2.5">No</th><th class="px-3 py-2.5">Nama Siswa</th>`;
                 rangeSemesters.forEach(sem => {
@@ -1677,7 +2393,7 @@
                 });
                 headHTML += `
                     <th class="px-2 py-2.5 text-center bg-purple-50 text-purple-900">Rata2 Rapor (${mapelObj.code})</th>
-                    <th class="px-2 py-2.5 text-center bg-amber-50 text-amber-900">${state.config.labelUjian}</th>
+                    <th class="px-2 py-2.5 text-center bg-amber-50 text-amber-900">${yearObj.config.labelUjian}</th>
                     <th class="px-3 py-2.5 text-center bg-teal-50 text-teal-900">Nilai Ijazah</th>
                 </tr>`;
                 thead.innerHTML = headHTML;
@@ -1692,8 +2408,8 @@
                         rowHTML += `<td class="px-2 py-2 text-center ${cellCls}">${valNum.toFixed(2)}</td>`;
                     });
                     const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
-                    const examScore = getExamScore(s, selectedMapel);
-                    const finalIjazah = calculateFinalScore(s, selectedMapel);
+                    const examScore = getExamScoreForYear(s, selectedMapel, yearObj);
+                    const finalIjazah = calculateFinalScoreForYear(s, selectedMapel, yearObj);
 
                     rowHTML += `
                         <td class="px-2 py-2 text-center font-bold text-purple-800 bg-purple-50">${avgRapor.toFixed(2)}</td>
@@ -1706,15 +2422,18 @@
         }
 
         function exportRekapRaporPerMapelExcel() {
+            const rekapYearKey = document.getElementById('rekap-year-filter')?.value || multiYearStore.activeYear;
+            const yearObj = multiYearStore.years[rekapYearKey] || state;
             const selectedMapel = document.getElementById('rekap-mapel-filter').value || 'ALL_MAPEL';
-            const rangeSemesters = getRekapSemestersInRange();
-            const mapels = getMapelList();
+            const rangeSemesters = getRekapSemestersInRange(yearObj);
+            const mapels = getMapelListForYear(yearObj);
             const exportRows = [];
 
             if (selectedMapel === 'ALL_MAPEL') {
-                state.students.forEach((s, idx) => {
+                yearObj.students.forEach((s, idx) => {
                     const row = {
                         No: idx + 1,
+                        Tahun: rekapYearKey,
                         NIS: s.nis,
                         NISN: s.nisn,
                         "Nama Siswa": s.nama
@@ -1729,9 +2448,10 @@
                     exportRows.push(row);
                 });
             } else {
-                state.students.forEach((s, idx) => {
+                yearObj.students.forEach((s, idx) => {
                     const row = {
                         No: idx + 1,
+                        Tahun: rekapYearKey,
                         NIS: s.nis,
                         NISN: s.nisn,
                         "Nama Siswa": s.nama
@@ -1744,8 +2464,8 @@
                     });
                     const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
                     row[`Rata2 Rapor (${selectedMapel})`] = parseFloat(avgRapor.toFixed(2));
-                    row[state.config.labelUjian] = parseFloat(getExamScore(s, selectedMapel).toFixed(2));
-                    row["Nilai Ijazah"] = parseFloat(calculateFinalScore(s, selectedMapel).toFixed(2));
+                    row[yearObj.config.labelUjian] = parseFloat(getExamScoreForYear(s, selectedMapel, yearObj).toFixed(2));
+                    row["Nilai Ijazah"] = parseFloat(calculateFinalScoreForYear(s, selectedMapel, yearObj).toFixed(2));
                     exportRows.push(row);
                 });
             }
@@ -1753,47 +2473,102 @@
             const worksheet = XLSX.utils.json_to_sheet(exportRows);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Rapor");
-            XLSX.writeFile(workbook, `Rekap_Rapor_${selectedMapel}_${Date.now()}.xlsx`);
+            const safeYear = rekapYearKey.replace(/\//g, '-');
+            XLSX.writeFile(workbook, `Rekap_Rapor_${selectedMapel}_${safeYear}.xlsx`);
         }
 
-        // TAB KHUSUS: NILAI IJAZAH PER MAPEL
+        // TAB KHUSUS: NILAI IJAZAH PER MAPEL (MENDUKUNG FILTER TAHUN / ARSIP)
         function renderNilaiIjazah() {
             const thead = document.getElementById('nilaiijazah-thead');
             const tbody = document.getElementById('nilaiijazah-tbody');
             const search = (document.getElementById('search-nilaiijazah').value || "").toLowerCase();
-            const rangeSemesters = getSelectedSemestersInRange();
-            const mapels = getMapelList();
-            const minAvg = Number(state.config.minLulusAvg ?? 60);
+            const sortMode = document.getElementById('sort-nilaiijazah')?.value || 'default';
+            const yearFilter = document.getElementById('filter-year-ijazah')?.value || multiYearStore.activeYear;
 
-            const rangeText = rangeSemesters.length > 0
-                ? `${rangeSemesters[0].label} s/d ${rangeSemesters[rangeSemesters.length - 1].label}`
-                : "Tanpa Rentang Semester";
-            document.getElementById('nilaiijazah-subtitle-info').innerText =
-                `Rapor (${rangeText}) Bobot ${state.config.bobotRapor}% + ${state.config.labelUjian} Bobot ${state.config.bobotUjian}% | Batas Lulus: ${minAvg}`;
+            const isAllYears = yearFilter === 'ALL_YEARS';
+            const activeYearObj = isAllYears ? state : (multiYearStore.years[yearFilter] || state);
+            const mapels = getMapelListForYear(activeYearObj);
+            const minAvg = Number(activeYearObj.config.minLulusAvg ?? 60);
 
-            let headHTML = `<tr><th class="px-3 py-2">No</th><th class="px-3 py-2">Nama Siswa</th>`;
+            if (isAllYears) {
+                document.getElementById('nilaiijazah-subtitle-info').innerText =
+                    `Menampilkan arsip gabungan seluruh tahun pelajaran (${Object.keys(multiYearStore.years).length} angkatan)`;
+            } else {
+                const rangeSemesters = getSelectedSemestersInRangeForYear(activeYearObj);
+                const rangeText = rangeSemesters.length > 0
+                    ? `${rangeSemesters[0].label} s/d ${rangeSemesters[rangeSemesters.length - 1].label}`
+                    : "Tanpa Rentang Semester";
+                document.getElementById('nilaiijazah-subtitle-info').innerText =
+                    `Tahun ${yearFilter} | Rapor (${rangeText}) Bobot ${activeYearObj.config.bobotRapor}% + ${activeYearObj.config.labelUjian} Bobot ${activeYearObj.config.bobotUjian}% | Batas Lulus: ${minAvg}`;
+            }
+
+            let headHTML = `<tr><th class="px-3 py-2">No</th>${isAllYears ? '<th class="px-3 py-2">Tahun</th>' : ''}<th class="px-3 py-2">Nama Siswa</th>`;
             mapels.forEach(m => headHTML += `<th class="px-2 py-2 text-center" title="${m.name}">${m.code}</th>`);
             headHTML += `<th class="px-3 py-2 text-center bg-teal-50 text-teal-900">Rata-Rata</th></tr>`;
             thead.innerHTML = headHTML;
 
-            tbody.innerHTML = '';
-            const filtered = state.students.filter(s =>
-                s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search)
-            );
+            let entries = [];
+            const targetYearKeys = isAllYears ? Object.keys(multiYearStore.years).sort() : [yearFilter];
 
-            filtered.forEach((s, idx) => {
-                let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${idx + 1}</td><td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
-                let sumFinal = 0;
+            targetYearKeys.forEach(yrKey => {
+                const yObj = multiYearStore.years[yrKey];
+                if (!yObj) return;
+                yObj.students.forEach(s => {
+                    if (s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search) || yrKey.toLowerCase().includes(search)) {
+                        const mapelScores = {};
+                        let sumFinal = 0;
+                        mapels.forEach(m => {
+                            const finalVal = calculateFinalScoreForYear(s, m.code, yObj);
+                            mapelScores[m.code] = finalVal;
+                            sumFinal += finalVal;
+                        });
+                        const avg = mapels.length > 0 ? (sumFinal / mapels.length) : 0;
+                        entries.push({ student: s, yearKey: yrKey, minAvg: Number(yObj.config.minLulusAvg ?? 60), mapelScores, avg });
+                    }
+                });
+            });
+
+            if (sortMode === 'avg_desc') {
+                entries.sort((a, b) => b.avg - a.avg);
+            } else if (sortMode === 'avg_asc') {
+                entries.sort((a, b) => a.avg - b.avg);
+            } else if (sortMode === 'name_asc') {
+                entries.sort((a, b) => a.student.nama.localeCompare(b.student.nama, 'id'));
+            }
+
+            const summaryBar = document.getElementById('nilaiijazah-summary-bar');
+            if (summaryBar) {
+                if (entries.length > 0) {
+                    const avgs = entries.map(r => r.avg);
+                    const classAvg = avgs.reduce((acc, v) => acc + v, 0) / avgs.length;
+                    const maxVal = Math.max(...avgs);
+                    const minVal = Math.min(...avgs);
+                    summaryBar.innerHTML = `
+                        <span>Ditampilkan: <b>${entries.length}</b> siswa</span>
+                        <span>•</span>
+                        <span>Rata-rata: <b>${classAvg.toFixed(2)}</b></span>
+                        <span>•</span>
+                        <span>Tertinggi: <b class="text-emerald-700">${maxVal.toFixed(2)}</b></span>
+                        <span>•</span>
+                        <span>Terendah: <b class="${minVal < minAvg ? 'text-rose-700' : 'text-teal-900'}">${minVal.toFixed(2)}</b></span>
+                    `;
+                } else {
+                    summaryBar.innerHTML = `<span>Tidak ada data siswa yang cocok dengan filter.</span>`;
+                }
+            }
+
+            tbody.innerHTML = '';
+            entries.forEach((item, idx) => {
+                const { student: s, yearKey, minAvg: itemMinAvg, mapelScores, avg } = item;
+                let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${idx + 1}</td>${isAllYears ? `<td class="px-3 py-2 font-mono font-bold text-indigo-700">${yearKey}</td>` : ''}<td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
 
                 mapels.forEach(m => {
-                    const finalVal = calculateFinalScore(s, m.code);
-                    sumFinal += finalVal;
-                    const lowCls = finalVal < minAvg ? "text-rose-600 bg-rose-50/50" : "text-gray-700";
+                    const finalVal = mapelScores[m.code];
+                    const lowCls = finalVal < itemMinAvg ? "text-rose-600 bg-rose-50/50" : "text-gray-700";
                     rowHTML += `<td class="px-2 py-2 text-center font-bold ${lowCls}">${finalVal.toFixed(2)}</td>`;
                 });
 
-                const avg = mapels.length > 0 ? (sumFinal / mapels.length) : 0;
-                rowHTML += `<td class="px-3 py-2 text-center font-black ${avg < minAvg ? 'text-rose-700 bg-rose-50' : 'text-teal-800 bg-teal-50'}">${avg.toFixed(2)}</td></tr>`;
+                rowHTML += `<td class="px-3 py-2 text-center font-black ${avg < itemMinAvg ? 'text-rose-700 bg-rose-50' : 'text-teal-800 bg-teal-50'}">${avg.toFixed(2)}</td></tr>`;
                 tbody.innerHTML += rowHTML;
             });
         }
@@ -1822,6 +2597,10 @@
         }
 
         function tambahMapelDinamis() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             const codeInput = document.getElementById('new-mapel-code');
             const nameInput = document.getElementById('new-mapel-name');
             const rawCode = (codeInput.value || "").trim().toUpperCase().replace(/\s+/g, '_');
@@ -1848,6 +2627,7 @@
         }
 
         function updateMapelName(code, newName) {
+            if (isCurrentYearLocked()) return;
             const m = state.subjects.find(item => item.code === code);
             if (m && newName.trim() !== "") {
                 m.name = newName.trim();
@@ -1857,6 +2637,10 @@
         }
 
         function hapusMapel(code) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             if (state.subjects.length <= 1) {
                 alert("Minimal harus ada 1 mata pelajaran aktif.");
                 return;
@@ -1871,6 +2655,9 @@
 
         // PENGATURAN DINAMIS
         function fillSettingsForm() {
+            const headingTp = document.getElementById('cfg-heading-tp');
+            if (headingTp) headingTp.innerText = `TP ${multiYearStore.activeYear}`;
+
             document.getElementById('cfg-pemkab').value = state.config.pemkab;
             document.getElementById('cfg-dinas').value = state.config.dinas;
             document.getElementById('cfg-sekolah').value = state.config.sekolah;
@@ -1880,9 +2667,9 @@
             document.getElementById('cfg-nip').value = state.config.nip;
             document.getElementById('cfg-tanggal-lulus').value = state.config.tanggalLulus;
             document.getElementById('cfg-tanggal-transkrip').value = state.config.tanggalTranskrip || "Pemalang, 31 Juli 2026";
-            document.getElementById('cfg-no-pengumuman').value = state.config.noPengumuman || "400.3.5/025/sdn03limbangan/2026";
-            document.getElementById('cfg-no-skl').value = state.config.noSKL || "400.3.11.1/111202666557290/sdn03limbangan/2026";
-            document.getElementById('cfg-no-transkrip').value = state.config.noTranskrip || "400.3.11.1/87/Sdn03limbangan/2026";
+            document.getElementById('cfg-no-pengumuman').value = state.config.noPengumuman || "400.3.5/025/sdn03limbangan/{TAHUN}";
+            document.getElementById('cfg-no-skl').value = state.config.noSKL || "400.3.11.1/111202666557290/sdn03limbangan/{TAHUN}";
+            document.getElementById('cfg-no-transkrip').value = state.config.noTranskrip || "400.3.11.1/87/Sdn03limbangan/{TAHUN}";
             document.getElementById('cfg-min-lulus').value = state.config.minLulusAvg ?? 60;
             if (document.getElementById('cfg-paper-size')) {
                 document.getElementById('cfg-paper-size').value = state.config.paperSize || "A4";
@@ -1969,6 +2756,7 @@
         }
 
         function updateCmpOrder(id, val) {
+            if (isCurrentYearLocked()) return;
             const c = state.components.find(item => item.id === id);
             if (c) c.order = Number(val) || 1;
             populateSemesterRangeSelectors();
@@ -1978,6 +2766,7 @@
         }
 
         function updateCmpLabel(id, val) {
+            if (isCurrentYearLocked()) return;
             const c = state.components.find(item => item.id === id);
             if (c) c.label = val;
             populateSemesterRangeSelectors();
@@ -1987,6 +2776,7 @@
         }
 
         function toggleCmpActive(id, val) {
+            if (isCurrentYearLocked()) return;
             const c = state.components.find(item => item.id === id);
             if (c) c.active = val;
             populateRekapSemesterSelectors();
@@ -1995,6 +2785,7 @@
         }
 
         function toggleCmpLocked(id, val) {
+            if (isCurrentYearLocked()) return;
             const c = state.components.find(item => item.id === id);
             if (c) c.locked = Boolean(val);
             saveToLocalStorage();
@@ -2002,13 +2793,18 @@
         }
 
         function tambahKomponenDinamis() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             const nextNum = state.components.length + 1;
             state.components.push({
                 id: 'c_' + Date.now(),
                 code: `SEMESTER_${nextNum}`,
                 label: `Semester ${nextNum}`,
                 order: nextNum,
-                active: true
+                active: true,
+                locked: false
             });
             renderKomponenSettings();
             populateSemesterRangeSelectors();
@@ -2018,6 +2814,10 @@
         }
 
         function hapusKomponen(id) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             state.components = state.components.filter(c => c.id !== id);
             renderKomponenSettings();
             populateSemesterRangeSelectors();
@@ -2027,6 +2827,10 @@
         }
 
         function saveSettings() {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                return;
+            }
             state.config.pemkab = document.getElementById('cfg-pemkab').value;
             state.config.dinas = document.getElementById('cfg-dinas').value;
             state.config.sekolah = document.getElementById('cfg-sekolah').value;
@@ -2082,10 +2886,10 @@
                     if (audit.studentsWithEmptyScores > 0) notes.push(`${audit.studentsWithEmptyScores} siswa punya nilai kosong`);
                     if (audit.outOfRangeCount > 0) notes.push(`${audit.outOfRangeCount} nilai di luar rentang 0–100`);
                     if (needsNoIjazah) notes.push(`${audit.missingNoIjazahCount} siswa belum mengisi Nomor Ijazah`);
-                    banner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600 mr-1.5"></i><b>Pemeriksaan Sebelum Cetak:</b> ${notes.join(' • ')}.`;
+                    banner.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-600 mr-1.5"></i><b>Pemeriksaan Sebelum Cetak (${multiYearStore.activeYear}):</b> ${notes.join(' • ')}.`;
                 } else {
                     banner.className = "no-print mb-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-medium";
-                    banner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><b>Data Siap Cetak:</b> Tidak ditemukan nilai kosong, nilai di luar rentang 0–100, maupun kekurangan data utama pada pilihan cetak saat ini.`;
+                    banner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><b>Data Siap Cetak (${multiYearStore.activeYear}):</b> Tidak ditemukan nilai kosong, nilai di luar rentang 0–100, maupun kekurangan data utama pada pilihan cetak saat ini.`;
                 }
             }
 
@@ -2098,7 +2902,7 @@
 
         // BUILD QR PAYLOAD & RENDER QR ASLI
         function buildQRPayload(student, docType, avgScore) {
-            const rawCode = `${docType}|${state.config.npsn}|${student.nisn}|${student.nama}|${avgScore.toFixed(2)}|${student.status}`;
+            const rawCode = `${docType}|${state.config.npsn}|${multiYearStore.activeYear}|${student.nisn}|${student.nama}|${avgScore.toFixed(2)}|${student.status}`;
             if (state.config.qrPrefix) {
                 return `${state.config.qrPrefix}${encodeURIComponent(rawCode)}`;
             }
@@ -2178,6 +2982,7 @@
         function renderPengumumanDoc(students) {
             const container = document.getElementById('container-pengumuman');
             container.innerHTML = '';
+            const resolvedNoPengumuman = formatDocNumber(state.config.noPengumuman);
 
             students.forEach((s, idx) => {
                 container.innerHTML += `
@@ -2186,7 +2991,7 @@
                         
                         <div class="text-center my-4">
                             <h3 class="text-base font-bold underline uppercase">PENGUMUMAN</h3>
-                            <p class="text-xs">Nomor: ${state.config.noPengumuman}</p>
+                            <p class="text-xs">Nomor: ${resolvedNoPengumuman}</p>
                         </div>
 
                         <div class="text-xs space-y-3 leading-relaxed">
@@ -2216,6 +3021,7 @@
             const container = document.getElementById('container-skl');
             container.innerHTML = '';
             const mapels = getMapelList();
+            const resolvedNoSKL = formatDocNumber(state.config.noSKL);
 
             students.forEach((s, idx) => {
                 let tableRowsHTML = '';
@@ -2241,7 +3047,7 @@
 
                         <div class="text-center my-2">
                             <h3 class="text-sm font-bold underline uppercase">SURAT KETERANGAN LULUS</h3>
-                            <p class="text-[10px]">Nomor : ${state.config.noSKL}</p>
+                            <p class="text-[10px]">Nomor : ${resolvedNoSKL}</p>
                         </div>
 
                         <div class="text-[11px] space-y-1.5 leading-tight">
@@ -2298,6 +3104,7 @@
             const container = document.getElementById('container-transkrip');
             container.innerHTML = '';
             const mapels = getMapelList();
+            const resolvedNoTranskrip = formatDocNumber(state.config.noTranskrip);
 
             students.forEach((s, idx) => {
                 let tableRowsHTML = '';
@@ -2323,7 +3130,7 @@
 
                         <div class="text-center my-2">
                             <h3 class="text-sm font-bold uppercase tracking-widest">TRANSKRIP NILAI</h3>
-                            <p class="text-[10px]">Nomor : ${state.config.noTranskrip}</p>
+                            <p class="text-[10px]">Nomor : ${resolvedNoTranskrip}</p>
                         </div>
 
                         <table class="w-full text-[11px] my-2 leading-tight">
@@ -2367,6 +3174,7 @@
         function renderAmplopDoc(students) {
             const container = document.getElementById('container-amplop');
             container.innerHTML = '';
+            const resolvedNoPengumuman = formatDocNumber(state.config.noPengumuman);
 
             students.forEach((s, idx) => {
                 container.innerHTML += `
@@ -2374,7 +3182,7 @@
                         ${generateKopHTML()}
 
                         <div class="my-4 text-xs space-y-1">
-                            <p>Nomor : ${state.config.noPengumuman}</p>
+                            <p>Nomor : ${resolvedNoPengumuman}</p>
                             <p>Hal : Pengumuman kelulusan</p>
                         </div>
 
@@ -2403,10 +3211,16 @@
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Data Siswa");
             
-            XLSX.writeFile(workbook, "Template_Data_Siswa_SDN03.xlsx");
+            const safeYear = multiYearStore.activeYear.replace(/\//g, '-');
+            XLSX.writeFile(workbook, `Template_Data_Siswa_${safeYear}.xlsx`);
         }
 
         function importExcel(e) {
+            if (isCurrentYearLocked()) {
+                alert("Tahun pelajaran ini sedang dikunci.");
+                e.target.value = "";
+                return;
+            }
             const file = e.target.files[0];
             if (!file) return;
 
@@ -2443,6 +3257,7 @@
                         tempatLahir: row.TempatLahir ? String(row.TempatLahir).trim() : '',
                         tglLahir: row.TanggalLahir ? String(row.TanggalLahir).trim() : '',
                         ortu: row.OrangTua ? String(row.OrangTua).trim() : '',
+                        noIjazah: row.NoIjazah ? String(row.NoIjazah).trim() : '',
                         status: row.Status ? String(row.Status).trim() : 'LULUS',
                         scores: {}
                     });
@@ -2454,43 +3269,53 @@
                 populateStudentSelector();
                 e.target.value = "";
                 const dupNote = duplicateCount > 0 ? `\nPeringatan: Ditemukan ${duplicateCount} NISN ganda.` : "";
-                alert(`Berhasil mengimpor ${addedCount} data siswa dari file Excel!${dupNote}`);
+                alert(`Berhasil mengimpor ${addedCount} data siswa ke Tahun ${multiYearStore.activeYear}!${dupNote}`);
             };
             reader.readAsArrayBuffer(file);
         }
 
         function exportExcelData() {
+            const yearFilter = document.getElementById('filter-year-ijazah')?.value || multiYearStore.activeYear;
+            const isAllYears = yearFilter === 'ALL_YEARS';
+            const targetYearKeys = isAllYears ? Object.keys(multiYearStore.years).sort() : [yearFilter];
             const exportData = [];
-            const mapels = getMapelList();
 
-            state.students.forEach((s, idx) => {
-                const row = {
-                    No: idx + 1,
-                    NIS: s.nis,
-                    NISN: s.nisn,
-                    "Nama Siswa": s.nama,
-                    "Tempat Lahir": s.tempatLahir,
-                    "Tanggal Lahir": s.tglLahir,
-                    "Orang Tua": s.ortu,
-                    "Status": s.status
-                };
+            targetYearKeys.forEach(yrKey => {
+                const yObj = multiYearStore.years[yrKey];
+                if (!yObj) return;
+                const mapels = getMapelListForYear(yObj);
 
-                let sumFinal = 0;
-                mapels.forEach(m => {
-                    const finalVal = calculateFinalScore(s, m.code);
-                    sumFinal += finalVal;
-                    row[m.code] = parseFloat(finalVal.toFixed(2));
+                yObj.students.forEach((s) => {
+                    const row = {
+                        No: exportData.length + 1,
+                        "Tahun Pelajaran": yrKey,
+                        NIS: s.nis,
+                        NISN: s.nisn,
+                        "Nama Siswa": s.nama,
+                        "Tempat Lahir": s.tempatLahir,
+                        "Tanggal Lahir": s.tglLahir,
+                        "Orang Tua": s.ortu,
+                        "Status": s.status
+                    };
+
+                    let sumFinal = 0;
+                    mapels.forEach(m => {
+                        const finalVal = calculateFinalScoreForYear(s, m.code, yObj);
+                        sumFinal += finalVal;
+                        row[m.code] = parseFloat(finalVal.toFixed(2));
+                    });
+
+                    row["Rata-Rata Ijazah"] = mapels.length > 0 ? parseFloat((sumFinal / mapels.length).toFixed(2)) : 0;
+                    exportData.push(row);
                 });
-
-                row["Rata-Rata Ijazah"] = mapels.length > 0 ? parseFloat((sumFinal / mapels.length).toFixed(2)) : 0;
-                exportData.push(row);
             });
 
             const worksheet = XLSX.utils.json_to_sheet(exportData);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Nilai Ijazah");
 
-            XLSX.writeFile(workbook, `Nilai_Ijazah_SDN03_${Date.now()}.xlsx`);
+            const fileTag = isAllYears ? 'Semua_Tahun' : yearFilter.replace(/\//g, '-');
+            XLSX.writeFile(workbook, `Nilai_Ijazah_${fileTag}_${Date.now()}.xlsx`);
         }
 
         function logoutApp() {
