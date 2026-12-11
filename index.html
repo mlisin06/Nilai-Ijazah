@@ -454,6 +454,7 @@
                         <input type="text" id="search-nilaiijazah" oninput="renderNilaiIjazah()" placeholder="Cari Nama / NISN..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                         <select id="sort-nilaiijazah" onchange="renderNilaiIjazah()" title="Urutkan daftar nilai ijazah" class="px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 focus:ring-2 focus:ring-teal-500 focus:outline-none">
                             <option value="default">Urutan: Default</option>
+                            <option value="rank_asc">Ranking: 1 → Terakhir</option>
                             <option value="avg_desc">Rata-Rata: Tertinggi → Terendah</option>
                             <option value="avg_asc">Rata-Rata: Terendah → Tertinggi</option>
                             <option value="name_asc">Nama: A → Z</option>
@@ -2333,6 +2334,23 @@
             return calculateFinalScoreForYear(student, mapelCode, state);
         }
 
+        // HELPER HITUNG RANKING (COMPETITION RANKING: 1, 2, 2, 4)
+        function computeRankMap(items, getScoreFn, getKeyFn) {
+            const sorted = [...items].sort((a, b) => getScoreFn(b) - getScoreFn(a));
+            const rankMap = new Map();
+            let prevScore = null;
+            let currentRank = 0;
+            sorted.forEach((item, idx) => {
+                const sc = Number(getScoreFn(item).toFixed(4));
+                if (prevScore === null || sc < prevScore) {
+                    currentRank = idx + 1;
+                    prevScore = sc;
+                }
+                rankMap.set(getKeyFn(item), currentRank);
+            });
+            return rankMap;
+        }
+
         // TAB REKAP NILAI RAPOR RENTANG SEMESTER PER MAPEL (DENGAN FILTER TAHUN)
         function renderRekapNilai() {
             const thead = document.getElementById('rekap-thead');
@@ -2350,36 +2368,56 @@
                 ? `${rangeSemesters[0].label} s/d ${rangeSemesters[rangeSemesters.length - 1].label} (${rangeSemesters.length} semester)`
                 : "Tidak ada semester aktif pada rentang terpilih";
 
-            const filteredStudents = yearObj.students.filter(s =>
-                s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search)
-            );
-
             tbody.innerHTML = '';
 
             if (selectedMapel === 'ALL_MAPEL') {
                 document.getElementById('rekap-subtitle-info').innerText =
                     `Tahun ${rekapYearKey} | Rentang Rapor: ${rangeText} | Rata-rata rapor per mata pelajaran`;
 
+                const allEntries = yearObj.students.map(s => {
+                    const mapelAvgs = {};
+                    let sumRapor = 0;
+                    mapels.forEach(m => {
+                        const avgR = getRaporAverageForSemesters(s, m.code, rangeSemesters);
+                        mapelAvgs[m.code] = avgR;
+                        sumRapor += avgR;
+                    });
+                    const overallAvg = mapels.length > 0 ? (sumRapor / mapels.length) : 0;
+                    return { student: s, mapelAvgs, sumRapor, overallAvg };
+                });
+
+                const rankMap = computeRankMap(allEntries, item => item.sumRapor, item => item.student.id);
+                const filteredEntries = allEntries.filter(item =>
+                    item.student.nama.toLowerCase().includes(search) || String(item.student.nisn).includes(search)
+                );
+
                 let headHTML = `<tr><th class="px-3 py-2.5">No</th><th class="px-3 py-2.5">Nama Siswa</th>`;
                 mapels.forEach(m => {
                     headHTML += `<th class="px-2 py-2.5 text-center" title="${m.name}">${m.code}</th>`;
                 });
-                headHTML += `<th class="px-3 py-2.5 text-center bg-purple-50 text-purple-900">Rata2 Rapor</th></tr>`;
+                headHTML += `
+                    <th class="px-3 py-2.5 text-center bg-indigo-50 text-indigo-900">Jumlah</th>
+                    <th class="px-3 py-2.5 text-center bg-purple-50 text-purple-900">Rata2 Rapor</th>
+                    <th class="px-3 py-2.5 text-center bg-amber-50 text-amber-900">Ranking</th>
+                </tr>`;
                 thead.innerHTML = headHTML;
 
-                filteredStudents.forEach((s, idx) => {
+                filteredEntries.forEach((item, idx) => {
+                    const { student: s, mapelAvgs, sumRapor, overallAvg } = item;
+                    const rank = rankMap.get(s.id) || '-';
                     let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${idx + 1}</td><td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
-                    let sumRapor = 0;
 
                     mapels.forEach(m => {
-                        const avgR = getRaporAverageForSemesters(s, m.code, rangeSemesters);
-                        sumRapor += avgR;
+                        const avgR = mapelAvgs[m.code];
                         const lowCls = avgR < minAvg ? "text-rose-600 bg-rose-50/50" : "text-gray-700";
                         rowHTML += `<td class="px-2 py-2 text-center font-semibold ${lowCls}">${avgR.toFixed(2)}</td>`;
                     });
 
-                    const overallAvg = mapels.length > 0 ? (sumRapor / mapels.length) : 0;
-                    rowHTML += `<td class="px-3 py-2 text-center font-black text-purple-800 bg-purple-50">${overallAvg.toFixed(2)}</td></tr>`;
+                    rowHTML += `
+                        <td class="px-3 py-2 text-center font-bold text-indigo-800 bg-indigo-50">${sumRapor.toFixed(2)}</td>
+                        <td class="px-3 py-2 text-center font-black text-purple-800 bg-purple-50">${overallAvg.toFixed(2)}</td>
+                        <td class="px-3 py-2 text-center font-black text-amber-800 bg-amber-50">${rank}</td>
+                    </tr>`;
                     tbody.innerHTML += rowHTML;
                 });
             } else {
@@ -2387,34 +2425,56 @@
                 document.getElementById('rekap-subtitle-info').innerText =
                     `Tahun ${rekapYearKey} | Mapel: ${mapelObj.code} (${mapelObj.name}) | Rentang Rapor: ${rangeText}`;
 
+                const allEntries = yearObj.students.map(s => {
+                    let sumSem = 0;
+                    const semVals = {};
+                    rangeSemesters.forEach(sem => {
+                        const raw = s.scores && s.scores[sem.code] ? s.scores[sem.code][selectedMapel] : undefined;
+                        const isEmpty = raw === undefined || raw === '';
+                        const valNum = isEmpty ? 0 : Number(raw);
+                        semVals[sem.code] = { valNum, isEmpty };
+                        sumSem += valNum;
+                    });
+                    const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
+                    const examScore = getExamScoreForYear(s, selectedMapel, yearObj);
+                    const finalIjazah = calculateFinalScoreForYear(s, selectedMapel, yearObj);
+                    return { student: s, semVals, sumSem, avgRapor, examScore, finalIjazah };
+                });
+
+                const rankMap = computeRankMap(allEntries, item => item.finalIjazah, item => item.student.id);
+                const filteredEntries = allEntries.filter(item =>
+                    item.student.nama.toLowerCase().includes(search) || String(item.student.nisn).includes(search)
+                );
+
                 let headHTML = `<tr><th class="px-3 py-2.5">No</th><th class="px-3 py-2.5">Nama Siswa</th>`;
                 rangeSemesters.forEach(sem => {
                     headHTML += `<th class="px-2 py-2.5 text-center">${sem.label}</th>`;
                 });
                 headHTML += `
+                    <th class="px-2 py-2.5 text-center bg-indigo-50 text-indigo-900">Jumlah Rapor</th>
                     <th class="px-2 py-2.5 text-center bg-purple-50 text-purple-900">Rata2 Rapor (${mapelObj.code})</th>
                     <th class="px-2 py-2.5 text-center bg-amber-50 text-amber-900">${yearObj.config.labelUjian}</th>
                     <th class="px-3 py-2.5 text-center bg-teal-50 text-teal-900">Nilai Ijazah</th>
+                    <th class="px-3 py-2.5 text-center bg-amber-100/70 text-amber-900">Ranking</th>
                 </tr>`;
                 thead.innerHTML = headHTML;
 
-                filteredStudents.forEach((s, idx) => {
+                filteredEntries.forEach((item, idx) => {
+                    const { student: s, semVals, sumSem, avgRapor, examScore, finalIjazah } = item;
+                    const rank = rankMap.get(s.id) || '-';
                     let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${idx + 1}</td><td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
                     rangeSemesters.forEach(sem => {
-                        const raw = s.scores && s.scores[sem.code] ? s.scores[sem.code][selectedMapel] : undefined;
-                        const isEmpty = raw === undefined || raw === '';
-                        const valNum = isEmpty ? 0 : Number(raw);
+                        const { valNum, isEmpty } = semVals[sem.code];
                         const cellCls = isEmpty ? "text-amber-700 bg-amber-50/50" : (valNum < minAvg ? "text-rose-600" : "");
                         rowHTML += `<td class="px-2 py-2 text-center ${cellCls}">${valNum.toFixed(2)}</td>`;
                     });
-                    const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
-                    const examScore = getExamScoreForYear(s, selectedMapel, yearObj);
-                    const finalIjazah = calculateFinalScoreForYear(s, selectedMapel, yearObj);
 
                     rowHTML += `
+                        <td class="px-2 py-2 text-center font-bold text-indigo-800 bg-indigo-50">${sumSem.toFixed(2)}</td>
                         <td class="px-2 py-2 text-center font-bold text-purple-800 bg-purple-50">${avgRapor.toFixed(2)}</td>
                         <td class="px-2 py-2 text-center font-bold text-amber-800 bg-amber-50">${examScore.toFixed(2)}</td>
                         <td class="px-3 py-2 text-center font-black ${finalIjazah < minAvg ? 'text-rose-700 bg-rose-50' : 'text-teal-800 bg-teal-50'}">${finalIjazah.toFixed(2)}</td>
+                        <td class="px-3 py-2 text-center font-black text-amber-800 bg-amber-50">${rank}</td>
                     </tr>`;
                     tbody.innerHTML += rowHTML;
                 });
@@ -2430,7 +2490,20 @@
             const exportRows = [];
 
             if (selectedMapel === 'ALL_MAPEL') {
-                yearObj.students.forEach((s, idx) => {
+                const entries = yearObj.students.map(s => {
+                    let sumRapor = 0;
+                    const mapelAvgs = {};
+                    mapels.forEach(m => {
+                        const avgR = getRaporAverageForSemesters(s, m.code, rangeSemesters);
+                        mapelAvgs[m.code] = avgR;
+                        sumRapor += avgR;
+                    });
+                    return { s, mapelAvgs, sumRapor };
+                });
+                const rankMap = computeRankMap(entries, e => e.sumRapor, e => e.s.id);
+
+                entries.forEach((item, idx) => {
+                    const { s, mapelAvgs, sumRapor } = item;
                     const row = {
                         No: idx + 1,
                         Tahun: rekapYearKey,
@@ -2438,17 +2511,34 @@
                         NISN: s.nisn,
                         "Nama Siswa": s.nama
                     };
-                    let sumRapor = 0;
                     mapels.forEach(m => {
-                        const avgR = getRaporAverageForSemesters(s, m.code, rangeSemesters);
-                        sumRapor += avgR;
-                        row[m.code] = parseFloat(avgR.toFixed(2));
+                        row[m.code] = parseFloat(mapelAvgs[m.code].toFixed(2));
                     });
+                    row["Jumlah"] = parseFloat(sumRapor.toFixed(2));
                     row["Rata2 Rapor Rentang"] = mapels.length > 0 ? parseFloat((sumRapor / mapels.length).toFixed(2)) : 0;
+                    row["Ranking"] = rankMap.get(s.id) || '';
                     exportRows.push(row);
                 });
             } else {
-                yearObj.students.forEach((s, idx) => {
+                const entries = yearObj.students.map(s => {
+                    let sumSem = 0;
+                    const semVals = {};
+                    rangeSemesters.forEach(sem => {
+                        const val = (s.scores && s.scores[sem.code] && s.scores[sem.code][selectedMapel] !== undefined && s.scores[sem.code][selectedMapel] !== '')
+                            ? Number(s.scores[sem.code][selectedMapel])
+                            : 0;
+                        semVals[sem.label] = val;
+                        sumSem += val;
+                    });
+                    const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
+                    const examScore = getExamScoreForYear(s, selectedMapel, yearObj);
+                    const finalIjazah = calculateFinalScoreForYear(s, selectedMapel, yearObj);
+                    return { s, semVals, sumSem, avgRapor, examScore, finalIjazah };
+                });
+                const rankMap = computeRankMap(entries, e => e.finalIjazah, e => e.s.id);
+
+                entries.forEach((item, idx) => {
+                    const { s, semVals, sumSem, avgRapor, examScore, finalIjazah } = item;
                     const row = {
                         No: idx + 1,
                         Tahun: rekapYearKey,
@@ -2457,15 +2547,13 @@
                         "Nama Siswa": s.nama
                     };
                     rangeSemesters.forEach(sem => {
-                        const val = (s.scores && s.scores[sem.code] && s.scores[sem.code][selectedMapel] !== undefined && s.scores[sem.code][selectedMapel] !== '')
-                            ? Number(s.scores[sem.code][selectedMapel])
-                            : 0;
-                        row[sem.label] = parseFloat(val.toFixed(2));
+                        row[sem.label] = parseFloat(semVals[sem.label].toFixed(2));
                     });
-                    const avgRapor = getRaporAverageForSemesters(s, selectedMapel, rangeSemesters);
+                    row["Jumlah Rapor"] = parseFloat(sumSem.toFixed(2));
                     row[`Rata2 Rapor (${selectedMapel})`] = parseFloat(avgRapor.toFixed(2));
-                    row[yearObj.config.labelUjian] = parseFloat(getExamScoreForYear(s, selectedMapel, yearObj).toFixed(2));
-                    row["Nilai Ijazah"] = parseFloat(calculateFinalScoreForYear(s, selectedMapel, yearObj).toFixed(2));
+                    row[yearObj.config.labelUjian] = parseFloat(examScore.toFixed(2));
+                    row["Nilai Ijazah"] = parseFloat(finalIjazah.toFixed(2));
+                    row["Ranking"] = rankMap.get(s.id) || '';
                     exportRows.push(row);
                 });
             }
@@ -2504,31 +2592,45 @@
 
             let headHTML = `<tr><th class="px-3 py-2">No</th>${isAllYears ? '<th class="px-3 py-2">Tahun</th>' : ''}<th class="px-3 py-2">Nama Siswa</th>`;
             mapels.forEach(m => headHTML += `<th class="px-2 py-2 text-center" title="${m.name}">${m.code}</th>`);
-            headHTML += `<th class="px-3 py-2 text-center bg-teal-50 text-teal-900">Rata-Rata</th></tr>`;
+            headHTML += `
+                <th class="px-3 py-2 text-center bg-indigo-50 text-indigo-900">Jumlah</th>
+                <th class="px-3 py-2 text-center bg-teal-50 text-teal-900">Rata-Rata</th>
+                <th class="px-3 py-2 text-center bg-amber-50 text-amber-900">Ranking</th>
+            </tr>`;
             thead.innerHTML = headHTML;
 
-            let entries = [];
+            let allEntries = [];
             const targetYearKeys = isAllYears ? Object.keys(multiYearStore.years).sort() : [yearFilter];
 
             targetYearKeys.forEach(yrKey => {
                 const yObj = multiYearStore.years[yrKey];
                 if (!yObj) return;
-                yObj.students.forEach(s => {
-                    if (s.nama.toLowerCase().includes(search) || String(s.nisn).includes(search) || yrKey.toLowerCase().includes(search)) {
-                        const mapelScores = {};
-                        let sumFinal = 0;
-                        mapels.forEach(m => {
-                            const finalVal = calculateFinalScoreForYear(s, m.code, yObj);
-                            mapelScores[m.code] = finalVal;
-                            sumFinal += finalVal;
-                        });
-                        const avg = mapels.length > 0 ? (sumFinal / mapels.length) : 0;
-                        entries.push({ student: s, yearKey: yrKey, minAvg: Number(yObj.config.minLulusAvg ?? 60), mapelScores, avg });
-                    }
+                const yEntries = yObj.students.map(s => {
+                    const mapelScores = {};
+                    let sumFinal = 0;
+                    mapels.forEach(m => {
+                        const finalVal = calculateFinalScoreForYear(s, m.code, yObj);
+                        mapelScores[m.code] = finalVal;
+                        sumFinal += finalVal;
+                    });
+                    const avg = mapels.length > 0 ? (sumFinal / mapels.length) : 0;
+                    return { student: s, yearKey: yrKey, minAvg: Number(yObj.config.minLulusAvg ?? 60), mapelScores, sumFinal, avg, rank: 0 };
+                });
+
+                const yearRankMap = computeRankMap(yEntries, item => item.sumFinal, item => item.student.id);
+                yEntries.forEach(item => {
+                    item.rank = yearRankMap.get(item.student.id) || 0;
+                    allEntries.push(item);
                 });
             });
 
-            if (sortMode === 'avg_desc') {
+            let entries = allEntries.filter(item =>
+                item.student.nama.toLowerCase().includes(search) ||
+                String(item.student.nisn).includes(search) ||
+                item.yearKey.toLowerCase().includes(search)
+            );
+
+            if (sortMode === 'rank_asc' || sortMode === 'avg_desc') {
                 entries.sort((a, b) => b.avg - a.avg);
             } else if (sortMode === 'avg_asc') {
                 entries.sort((a, b) => a.avg - b.avg);
@@ -2559,7 +2661,7 @@
 
             tbody.innerHTML = '';
             entries.forEach((item, idx) => {
-                const { student: s, yearKey, minAvg: itemMinAvg, mapelScores, avg } = item;
+                const { student: s, yearKey, minAvg: itemMinAvg, mapelScores, sumFinal, avg, rank } = item;
                 let rowHTML = `<tr class="border-b hover:bg-gray-50"><td class="px-3 py-2">${idx + 1}</td>${isAllYears ? `<td class="px-3 py-2 font-mono font-bold text-indigo-700">${yearKey}</td>` : ''}<td class="px-3 py-2 font-bold text-gray-800">${s.nama}</td>`;
 
                 mapels.forEach(m => {
@@ -2568,7 +2670,11 @@
                     rowHTML += `<td class="px-2 py-2 text-center font-bold ${lowCls}">${finalVal.toFixed(2)}</td>`;
                 });
 
-                rowHTML += `<td class="px-3 py-2 text-center font-black ${avg < itemMinAvg ? 'text-rose-700 bg-rose-50' : 'text-teal-800 bg-teal-50'}">${avg.toFixed(2)}</td></tr>`;
+                rowHTML += `
+                    <td class="px-3 py-2 text-center font-bold text-indigo-800 bg-indigo-50">${sumFinal.toFixed(2)}</td>
+                    <td class="px-3 py-2 text-center font-black ${avg < itemMinAvg ? 'text-rose-700 bg-rose-50' : 'text-teal-800 bg-teal-50'}">${avg.toFixed(2)}</td>
+                    <td class="px-3 py-2 text-center font-black text-amber-800 bg-amber-50">${rank}</td>
+                </tr>`;
                 tbody.innerHTML += rowHTML;
             });
         }
@@ -3305,8 +3411,19 @@
                         row[m.code] = parseFloat(finalVal.toFixed(2));
                     });
 
+                    row["Jumlah Ijazah"] = parseFloat(sumFinal.toFixed(2));
                     row["Rata-Rata Ijazah"] = mapels.length > 0 ? parseFloat((sumFinal / mapels.length).toFixed(2)) : 0;
+                    row._studentId = s.id;
+                    row._yearKey = yrKey;
                     exportData.push(row);
+                });
+
+                const yearRows = exportData.filter(r => r._yearKey === yrKey);
+                const rankMap = computeRankMap(yearRows, r => r["Jumlah Ijazah"], r => r._studentId);
+                yearRows.forEach(r => {
+                    r["Ranking"] = rankMap.get(r._studentId) || '';
+                    delete r._studentId;
+                    delete r._yearKey;
                 });
             });
 
